@@ -1,14 +1,13 @@
 package com.example.kmm.ui.navigation
 
 import androidx.compose.runtime.*
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.kmm.shared.data.local.GenrePreferences
 import com.example.kmm.ui.screens.GamesListScreen
 import com.example.kmm.ui.screens.GameDetailsScreen
-import com.example.kmm.ui.screens.OnboardingScreen
+import com.example.kmm.shared.ui.screens.OnboardingScreen
 import com.example.kmm.ui.screens.SettingsScreen
 import org.koin.compose.koinInject
 
