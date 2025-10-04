@@ -14,34 +14,33 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFBB86FC),
-    secondary = Color(0xFF03DAC6),
-    tertiary = Color(0xFF3700B3),
-    background = Color(0xFF121212),
-    surface = Color(0xFF1E1E1E),
+    primary =PrimaryDark,
+    secondary = Secondary,
+    tertiary = TertiaryDark,
+    background = BackgroundDark,
+    surface = SurfaceDark,
     onPrimary = Color.White,
     onSecondary = Color.Black,
     onTertiary = Color.White,
-    onBackground = Color.White,
-    onSurface = Color.White,
+    onBackground = TextPrimaryDark,
+    onSurface = TextPrimaryDark,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF6200EE),
-    secondary = Color(0xFF03DAC6),
-    tertiary = Color(0xFF3700B3),
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFEACFE2),
+    primary = PrimaryLight,
+    secondary = Secondary,
+    tertiary = TertiaryLight,
+    background = BackgroundLight,
+    surface = SurfaceLight,
     onPrimary = Color.White,
     onSecondary = Color.Black,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
+    onBackground = TextPrimaryLight,
+    onSurface = TextPrimaryLight,
 )
 
 @Composable
@@ -59,6 +58,7 @@ fun GamesAppTheme(
         SideEffect {
             val window = (view.context as androidx.activity.ComponentActivity).window
             val insetsController = WindowCompat.getInsetsController(window, view)
+            window.statusBarColor = colorScheme.surface.toArgb()
             insetsController.isAppearanceLightStatusBars = !darkTheme
         }
     }

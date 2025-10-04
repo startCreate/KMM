@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding Screen -->
+    <string name="onboarding_title">Choose Your Genres</string>
+    <string name="onboarding_subtitle">Select the game genres you're interested in to get personalized recommendations</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_choose_genres">Choose genres</string>
+    
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_manage_genres">Manage Your Genres</string>
+    <string name="settings_genres_subtitle">Select the game genres you want to see in your feed</string>
+    <string name="settings_save_changes">Save Changes</string>
+    <string name="settings_select_genres">Select genres</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_description">Choose your preferred theme</string>
+    <string name="settings_dark_theme">Dark Theme</string>
+    <string name="settings_enabled">Enabled</string>
+    <string name="settings_disabled">Disabled</string>
+    
+    <!-- Games List Screen -->
+    <string name="games_title">Games</string>
+    <string name="games_no_games">No games found for selected genres</string>
+    <string name="games_no_more">No more games to load</string>
+    <string name="games_play_trailer">Play trailer</string>
+    <string name="games_released">Released</string>
+    <string name="games_released_format">Released: %1$s</string>
+    <string name="games_rating">Rating</string>
+    <string name="games_metacritic">Metacritic</string>
+    <string name="games_genres">Genres</string>
+    <string name="games_platforms">Platforms</string>
+    <string name="games_description">Description</string>
+
+    <!-- Game Details Screen -->
+    <string name="game_details_title">Game Details</string>
+    <string name="game_details_back">Back</string>
+    <string name="game_details_released">Released</string>
+    <string name="game_details_released_format">Released: %1$s</string>
+    <string name="game_details_rating">Rating</string>
+    <string name="game_details_metacritic">Metacritic</string>
+    <string name="game_details_genres">Genres</string>
+    <string name="game_details_platforms">Platforms</string>
+    <string name="game_details_description">Description</string>
+    
+    <!-- Theme Toggle Section -->
+    <string name="theme_appearance">Appearance</string>
+    <string name="theme_description">Choose your preferred theme</string>
+    <string name="theme_dark_theme">Dark Theme</string>
+    
+    <!-- Error Message -->
+    <string name="error_something_wrong">Something went wrong</string>
+    <string name="error_try_again">Try Again</string>
+    
+    <!-- Common -->
+    <string name="common_loading">Loading...</string>
+    <string name="common_error">Error occurred</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_save">Save</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_back">Back</string>
+    <string name="common_settings">Settings</string>
+    <string name="common_rating">Rating</string>
+</resources>

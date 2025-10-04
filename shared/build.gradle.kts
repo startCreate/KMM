@@ -4,6 +4,7 @@ plugins {
     kotlin("plugin.serialization") version "2.1.0"
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
+    id("io.gitlab.arturbosch.detekt")
 }
 
 kotlin {
@@ -26,8 +27,10 @@ kotlin {
         }
     }
     
+    // Set iOS deployment target
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget> {
         binaries.all {
+            // Set iOS deployment target to 14.0
             linkerOpts("-ios_version_min", "14.0")
         }
     }
@@ -35,32 +38,54 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             dependencies {
+                // Networking
                 implementation("io.ktor:ktor-client-core:3.0.0")
                 implementation("io.ktor:ktor-client-content-negotiation:3.0.0")
                 implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.0")
                 
+                // Serialization
                 implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.2")
                 
+                // Coroutines
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
                 
-                implementation("io.insert-koin:koin-core:3.5.0")
-                implementation("io.insert-koin:koin-compose:1.1.2")
+                // KeyValueStorage
+                implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0")
+                implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.7")
                 
-                implementation("io.coil-kt.coil3:coil-compose:3.0.0-alpha10")
-                
+                // DataStore for KMP
+                implementation("androidx.datastore:datastore-core-okio:1.1.7")
+                implementation("androidx.datastore:datastore-preferences-core:1.1.7")
+
+                // Koin for dependency injection
+                implementation("io.insert-koin:koin-compose:4.1.1")
+                implementation("io.insert-koin:koin-compose-viewmodel:4.1.1")
+
+                // Compose Multiplatform
                 implementation(compose.runtime)
                 implementation(compose.foundation)
                 implementation(compose.material3)
                 implementation(compose.ui)
                 implementation(compose.components.resources)
                 implementation(compose.components.uiToolingPreview)
+                
+                // Image loading
+                implementation("io.coil-kt.coil3:coil-compose:3.0.0-alpha10")
+
+                // ViewModel for Compose Multiplatform
+                implementation("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
+                
+                // Navigation for Compose Multiplatform (KMP version)
+                implementation("org.jetbrains.androidx.navigation:navigation-compose:2.9.0")
+
             }
         }
         val androidMain by getting {
             dependencies {
                 implementation("io.ktor:ktor-client-android:3.0.0")
-                implementation("io.insert-koin:koin-android:3.5.0")
                 implementation("io.coil-kt.coil3:coil-network-ktor3:3.0.0-alpha10")
+                
+                implementation("androidx.datastore:datastore:1.1.7")
             }
         }
         val iosX64Main by getting
@@ -74,9 +99,17 @@ kotlin {
             dependencies {
                 implementation("io.ktor:ktor-client-darwin:3.0.0")
                 implementation("io.coil-kt.coil3:coil-network-ktor3:3.0.0-alpha10")
+                
+                implementation("androidx.datastore:datastore-core-okio:1.1.7")
             }
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "com.example.kmm.shared.generated.resources"
+    generateResClass = always
 }
 
 android {
@@ -89,4 +122,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }
+    
+    lint {
+        disable += "NullSafeMutableLiveData"
+        disable += "FrequentlyChangingValue"
+        disable += "RememberInComposition"
+    }
+}
+
+// Detekt configuration
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+    config.setFrom("$rootDir/detekt.yml")
 }

@@ -1,10 +1,8 @@
 package com.example.kmm.shared.domain.entity
 
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
-import kotlinx.serialization.InternalSerializationApi
+import kotlinx.serialization.Serializable
 
-@OptIn(InternalSerializationApi::class)
 @Serializable
 data class Game(
     val id: Int,
@@ -24,7 +22,6 @@ data class Game(
     val metacritic: Int?
 )
 
-@OptIn(InternalSerializationApi::class)
 @Serializable
 data class Genre(
     val id: Int,
@@ -33,13 +30,11 @@ data class Genre(
     val imageBackground: String? = null
 )
 
-@OptIn(InternalSerializationApi::class)
 @Serializable
 data class PlatformWrapper(
     val platform: Platform
 )
 
-@OptIn(InternalSerializationApi::class)
 @Serializable
 data class Platform(
     val id: Int,
@@ -47,7 +42,6 @@ data class Platform(
     val slug: String
 )
 
-@OptIn(InternalSerializationApi::class)
 @Serializable
 data class GameResponse(
     val count: Int,
@@ -56,7 +50,6 @@ data class GameResponse(
     val results: List<Game>
 )
 
-@OptIn(InternalSerializationApi::class)
 @Serializable
 data class GenresResponse(
     val count: Int,

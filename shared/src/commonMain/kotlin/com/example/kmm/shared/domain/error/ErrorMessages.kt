@@ -1,6 +1,7 @@
 package com.example.kmm.shared.domain.error
 
 object ErrorMessages {
+    //solve localization later
     const val NETWORK_ERROR = "No internet connection. Please check your network."
     const val HTTP_ERROR = "Server error"
     const val SERIALIZATION_ERROR = "Data processing error"
