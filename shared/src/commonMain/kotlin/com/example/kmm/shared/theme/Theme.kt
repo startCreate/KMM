@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary =PrimaryDark,
+    primary = PrimaryDark,
     secondary = Secondary,
     tertiary = TertiaryDark,
     background = BackgroundDark,

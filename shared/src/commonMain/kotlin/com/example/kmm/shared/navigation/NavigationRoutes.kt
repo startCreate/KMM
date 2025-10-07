@@ -3,6 +3,9 @@ package com.example.kmm.shared.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
+object SplashRoute
+
+@Serializable
 object OnboardingRoute
 
 @Serializable

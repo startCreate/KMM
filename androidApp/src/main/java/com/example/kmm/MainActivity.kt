@@ -9,13 +9,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.example.kmm.shared.data.local.AppPreferencesManager
 import com.example.kmm.shared.navigation.AppNavigation
-import com.example.kmm.shared.navigation.GamesListRoute
-import com.example.kmm.shared.navigation.OnboardingRoute
+import com.example.kmm.shared.navigation.SplashRoute
 import com.example.kmm.shared.theme.GamesAppTheme
 import org.koin.android.ext.koin.androidContext
 import org.koin.compose.koinInject
@@ -35,12 +33,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val preferencesManager: AppPreferencesManager = koinInject()
             val isDarkTheme by preferencesManager.isDarkTheme.collectAsState(false)
-            val isOnboardingCompleted by preferencesManager.isOnboardingCompleted.collectAsState(false)
             val navController = rememberNavController()
 
-            val startDestination = remember(isOnboardingCompleted) {
-                if (isOnboardingCompleted) GamesListRoute else OnboardingRoute
-            }
             GamesAppTheme(
                 darkTheme = isDarkTheme
             ) {
@@ -50,7 +44,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     AppNavigation(
                         navController = navController,
-                        startDestination = startDestination
+                        startDestination = SplashRoute
                     )
                 }
             }

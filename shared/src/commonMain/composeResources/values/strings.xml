@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Splash Screen   -->
+    <string name="splash_title">RAWG</string>
     <!-- Onboarding Screen -->
     <string name="onboarding_title">Choose Your Genres</string>
     <string name="onboarding_subtitle">Select the game genres you're interested in to get personalized recommendations</string>
