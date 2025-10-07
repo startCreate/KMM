@@ -1,4 +1,4 @@
-package com.example.kmm.ui.theme
+package com.example.kmm.shared.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

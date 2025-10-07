@@ -16,7 +16,7 @@ import com.example.kmm.shared.data.local.AppPreferencesManager
 import com.example.kmm.shared.navigation.AppNavigation
 import com.example.kmm.shared.navigation.GamesListRoute
 import com.example.kmm.shared.navigation.OnboardingRoute
-import com.example.kmm.ui.theme.GamesAppTheme
+import com.example.kmm.shared.theme.GamesAppTheme
 import org.koin.android.ext.koin.androidContext
 import org.koin.compose.koinInject
 import org.koin.core.context.startKoin

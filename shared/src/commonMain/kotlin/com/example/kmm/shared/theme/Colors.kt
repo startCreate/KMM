@@ -1,4 +1,4 @@
-package com.example.kmm.ui.theme
+package com.example.kmm.shared.theme
 
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color

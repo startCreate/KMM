@@ -1,4 +1,4 @@
-package com.example.kmm.ui.theme
+package com.example.kmm.shared.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -10,12 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
     primary =PrimaryDark,
@@ -53,15 +49,8 @@ fun GamesAppTheme(
         else -> LightColorScheme
     }
 
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as androidx.activity.ComponentActivity).window
-            val insetsController = WindowCompat.getInsetsController(window, view)
-            window.statusBarColor = colorScheme.surface.toArgb()
-            insetsController.isAppearanceLightStatusBars = !darkTheme
-        }
-    }
+    // Configure platform-specific status bar
+    ConfigureStatusBar(colorScheme, darkTheme)
 
     MaterialTheme(
         colorScheme = colorScheme,
