@@ -2,6 +2,7 @@ package com.example.kmm.shared.di
 
 import com.example.kmm.shared.data.api.RawgApiService
 import com.example.kmm.shared.data.local.AppPreferencesManager
+import com.example.kmm.shared.data.local.database.GamesDatabase
 import com.example.kmm.shared.data.repository.GameRepositoryImpl
 import com.example.kmm.shared.domain.repository.GameRepository
 import com.example.kmm.shared.domain.usecase.AppPreferencesUseCase
@@ -20,7 +21,7 @@ val sharedModule = module {
     single { AppPreferencesManager(get()) }
     single { AppPreferencesUseCase(get()) }
 
-    single<GameRepository> { GameRepositoryImpl(get()) }
+    single<GameRepository> { GameRepositoryImpl(get(), get<GamesDatabase>()) }
 
     single { GetGenresUseCase(get()) }
     single { GetGamesByGenresUseCase(get()) }

@@ -2,9 +2,8 @@ package com.example.kmm.shared.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.kmm.shared.domain.result.ResultOf
 import com.example.kmm.shared.domain.usecase.AppPreferencesUseCase
-import com.example.kmm.shared.domain.usecase.UseCase
+import com.example.kmm.shared.domain.usecase.GetGenresUseCase
 import com.example.kmm.shared.presentation.entity.UiGenre
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +18,7 @@ sealed class OnboardingUiState {
 }
 
 class OnboardingViewModel(
-    private val getGenresUseCase: UseCase<List<UiGenre>, String>,
+    private val getGenresUseCase: GetGenresUseCase,
     private val appPreferencesUseCase: AppPreferencesUseCase
 ) : ViewModel() {
 
@@ -31,15 +30,16 @@ class OnboardingViewModel(
     fun loadGenres() {
         viewModelScope.launch {
             _uiState.value = OnboardingUiState.Loading
-
-            val result = getGenresUseCase()
-            _uiState.value = if (result.isSuccess()) {
-                val genres = (result as ResultOf.Success<List<UiGenre>>).value
-                OnboardingUiState.Success(genres)
-            } else {
-                val errorMessage = (result as ResultOf.Failure<String>).error
-                OnboardingUiState.Error(errorMessage)
-            }
+            
+            val result = getGenresUseCase.invoke()
+            result.fold(
+                onSuccess = { genres ->
+                    _uiState.value = OnboardingUiState.Success(genres)
+                },
+                onFailure = { exception ->
+                    _uiState.value = OnboardingUiState.Error(exception.message ?: "Unknown error")
+                }
+            )
         }
     }
 

@@ -5,6 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
     id("io.gitlab.arturbosch.detekt")
+    id("app.cash.sqldelight") version "2.1.0"
 }
 
 kotlin {
@@ -77,6 +78,10 @@ kotlin {
                 
                 // Navigation for Compose Multiplatform (KMP version)
                 implementation("org.jetbrains.androidx.navigation:navigation-compose:2.9.0")
+                
+                // SQLDelight for KMP
+                implementation("app.cash.sqldelight:runtime:2.1.0")
+                implementation("app.cash.sqldelight:coroutines-extensions:2.1.0")
 
             }
         }
@@ -86,6 +91,9 @@ kotlin {
                 implementation("io.coil-kt.coil3:coil-network-ktor3:3.0.0-alpha10")
                 
                 implementation("androidx.datastore:datastore:1.1.7")
+                
+                // SQLDelight Android driver
+                implementation("app.cash.sqldelight:android-driver:2.1.0")
             }
         }
         val iosX64Main by getting
@@ -101,6 +109,9 @@ kotlin {
                 implementation("io.coil-kt.coil3:coil-network-ktor3:3.0.0-alpha10")
                 
                 implementation("androidx.datastore:datastore-core-okio:1.1.7")
+                
+                // SQLDelight Native driver for iOS
+                implementation("app.cash.sqldelight:native-driver:2.1.0")
             }
         }
     }
@@ -127,6 +138,16 @@ android {
         disable += "NullSafeMutableLiveData"
         disable += "FrequentlyChangingValue"
         disable += "RememberInComposition"
+    }
+}
+
+// SQLDelight configuration
+sqldelight {
+    databases {
+        create("GamesDatabase") {
+            packageName.set("com.example.kmm.shared.data.local.database")
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+        }
     }
 }
 

@@ -1,0 +1,69 @@
+CREATE TABLE game (
+  id INTEGER PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT,
+  released TEXT,
+  background_image TEXT,
+  rating REAL,
+  rating_top INTEGER,
+  metacritic INTEGER,
+  created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+);
+
+CREATE TABLE genre (
+  id INTEGER PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  image_background TEXT
+);
+
+CREATE TABLE game_genre (
+  game_id INTEGER NOT NULL,
+  genre_id INTEGER NOT NULL,
+  PRIMARY KEY (game_id, genre_id),
+  FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE,
+  FOREIGN KEY (genre_id) REFERENCES genre (id) ON DELETE CASCADE
+);
+
+CREATE INDEX game_name ON game(name);
+CREATE INDEX game_rating ON game(rating);
+CREATE INDEX genre_name ON genre(name);
+
+selectAllGames:
+SELECT *
+FROM game
+ORDER BY created_at DESC;
+
+selectGamesByGenre:
+SELECT g.*
+FROM game g
+INNER JOIN game_genre gg ON g.id = gg.game_id
+WHERE gg.genre_id = ?
+ORDER BY g.created_at DESC;
+
+selectGameById:
+SELECT *
+FROM game
+WHERE id = ?;
+
+insertGame:
+INSERT OR REPLACE INTO game (id, name, description, released, background_image, rating, rating_top, metacritic)
+VALUES (?, ?, ?, ?, ?, ?, ?, ? );
+
+selectAllGenres:
+SELECT *
+FROM genre
+ORDER BY name;
+
+insertGenre:
+INSERT OR REPLACE INTO genre (id, name, image_background)
+VALUES (?, ?, ?);
+
+insertGameGenre:
+INSERT OR REPLACE INTO game_genre (game_id, genre_id)
+VALUES (?, ?);
+
+selectGenresForGame:
+SELECT g.*
+FROM genre g
+INNER JOIN game_genre gg ON g.id = gg.genre_id
+WHERE gg.game_id = ?;

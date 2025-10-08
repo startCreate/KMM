@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import androidx.navigation.compose.rememberNavController
 import com.example.kmm.shared.data.local.AppPreferencesManager
+import com.example.kmm.shared.domain.usecase.AppPreferencesUseCase
 import com.example.kmm.shared.presentation.screens.GameDetailsScreen
 import com.example.kmm.shared.presentation.screens.GamesListScreen
 import com.example.kmm.shared.presentation.screens.OnboardingScreen
@@ -21,8 +22,8 @@ fun AppNavigation(
     navController: NavHostController = rememberNavController(),
     startDestination: Any = SplashRoute
 ) {
-    val preferencesManager: AppPreferencesManager = koinInject()
-    val isOnboardingCompleted by preferencesManager.isOnboardingCompleted.collectAsState(false)
+    val preferences: AppPreferencesUseCase = koinInject()
+    val isOnboardingCompleted by preferences.isOnboardingCompleted.collectAsState(false)
 
     NavHost(
         navController = navController,

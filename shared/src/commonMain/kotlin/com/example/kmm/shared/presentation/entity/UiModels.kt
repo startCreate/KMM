@@ -21,8 +21,7 @@ data class UiGenre(
 
 data class UiPlatform(
     val id: Int,
-    val name: String,
-    val slug: String
+    val name: String
 )
 
 sealed class MappingResult<T> {

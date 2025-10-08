@@ -20,10 +20,6 @@ class AppPreferencesUseCase(
         preferencesManager.setOnboardingCompleted(true)
     }
 
-    suspend fun resetOnboarding() {
-        preferencesManager.setOnboardingCompleted(false)
-    }
-
     val isDarkTheme: Flow<Boolean> = preferencesManager.isDarkTheme
 
     suspend fun setDarkTheme(isDark: Boolean) {

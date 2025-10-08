@@ -38,8 +38,7 @@ data class PlatformWrapper(
 @Serializable
 data class Platform(
     val id: Int,
-    val name: String,
-    val slug: String
+    val name: String
 )
 
 @Serializable

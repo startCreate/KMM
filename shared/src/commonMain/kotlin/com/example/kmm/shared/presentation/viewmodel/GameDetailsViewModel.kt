@@ -2,7 +2,6 @@ package com.example.kmm.shared.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.kmm.shared.domain.result.ResultOf
 import com.example.kmm.shared.domain.usecase.GetGameDetailsUseCase
 import com.example.kmm.shared.presentation.entity.UiGame
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,14 +26,15 @@ class GameDetailsViewModel(
         viewModelScope.launch {
             _uiState.value = GameDetailsUiState.Loading
 
-            val result = getGameDetailsUseCase(gameId)
-            _uiState.value = if (result.isSuccess()) {
-                val game = (result as ResultOf.Success<UiGame>).value
-                GameDetailsUiState.Success(game)
-            } else {
-                val errorMessage = (result as ResultOf.Failure<String>).error
-                GameDetailsUiState.Error(errorMessage)
-            }
+            val result = getGameDetailsUseCase.invoke(gameId)
+            result.fold(
+                onSuccess = { game ->
+                    _uiState.value = GameDetailsUiState.Success(game)
+                },
+                onFailure = { exception ->
+                    _uiState.value = GameDetailsUiState.Error(exception.message ?: "Unknown error")
+                }
+            )
         }
     }
 

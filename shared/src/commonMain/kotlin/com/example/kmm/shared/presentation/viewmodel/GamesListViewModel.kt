@@ -3,7 +3,6 @@ package com.example.kmm.shared.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kmm.shared.data.local.AppPreferencesManager
-import com.example.kmm.shared.domain.result.ResultOf
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresParams
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresUseCase
 import com.example.kmm.shared.presentation.entity.UiGame
@@ -54,22 +53,23 @@ class GamesListViewModel(
         _hasMorePages.value = true
 
         val params = GetGamesByGenresParams(genres, page = 1)
-        val result = getGamesByGenresUseCase(params)
-
-        _uiState.value = if (result.isSuccess()) {
-            val games = (result as ResultOf.Success<List<UiGame>>).value
-            _allGames.value = games
-            _hasMorePages.value = games.size >= PAGE_SIZE
-            GamesListUiState.Success(
-                games = games,
-                isLoadingMore = false,
-                hasMorePages = _hasMorePages.value,
-                currentPage = 1
-            )
-        } else {
-            val errorMessage = (result as ResultOf.Failure<String>).error
-            GamesListUiState.Error(errorMessage)
-        }
+        
+        val result = getGamesByGenresUseCase.invoke(params)
+        result.fold(
+            onSuccess = { games ->
+                _allGames.value = games
+                _hasMorePages.value = games.size >= PAGE_SIZE
+                _uiState.value = GamesListUiState.Success(
+                    games = games,
+                    isLoadingMore = false,
+                    hasMorePages = _hasMorePages.value,
+                    currentPage = 1
+                )
+            },
+            onFailure = { exception ->
+                _uiState.value = GamesListUiState.Error(exception.message ?: "Unknown error")
+            }
+        )
     }
 
     fun loadMoreGames() {
@@ -86,24 +86,26 @@ class GamesListViewModel(
 
                 val selectedGenres = preferencesManager.selectedGenres.first()
                 val params = GetGamesByGenresParams(selectedGenres, page = nextPage)
-                val result = getGamesByGenresUseCase(params)
+                
+                val result = getGamesByGenresUseCase.invoke(params)
+                result.fold(
+                    onSuccess = { newGames ->
+                        val allGames = _allGames.value + newGames
+                        _allGames.value = allGames
+                        _currentPage.value = nextPage
+                        _hasMorePages.value = newGames.size >= PAGE_SIZE
 
-                if (result.isSuccess()) {
-                    val newGames = (result as ResultOf.Success<List<UiGame>>).value
-                    val allGames = _allGames.value + newGames
-                    _allGames.value = allGames
-                    _currentPage.value = nextPage
-                    _hasMorePages.value = newGames.size >= PAGE_SIZE
-
-                    _uiState.value = GamesListUiState.Success(
-                        games = allGames,
-                        isLoadingMore = false,
-                        hasMorePages = _hasMorePages.value,
-                        currentPage = nextPage
-                    )
-                } else {
-                    _uiState.value = currentState.copy(isLoadingMore = false)
-                }
+                        _uiState.value = GamesListUiState.Success(
+                            games = allGames,
+                            isLoadingMore = false,
+                            hasMorePages = _hasMorePages.value,
+                            currentPage = nextPage
+                        )
+                    },
+                    onFailure = { _ ->
+                        _uiState.value = currentState.copy(isLoadingMore = false)
+                    }
+                )
             }
         }
     }

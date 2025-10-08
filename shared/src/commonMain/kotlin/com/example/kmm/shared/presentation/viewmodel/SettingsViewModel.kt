@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kmm.shared.domain.usecase.AppPreferencesUseCase
 import com.example.kmm.shared.presentation.entity.UiGenre
-import com.example.kmm.shared.domain.result.ResultOf
 import com.example.kmm.shared.domain.usecase.GetGenresUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,14 +32,15 @@ class SettingsViewModel(
         viewModelScope.launch {
             _uiState.value = SettingsUiState.Loading
 
-            val result = getGenresUseCase()
-            _uiState.value = if (result.isSuccess()) {
-                val genres = (result as ResultOf.Success<List<UiGenre>>).value
-                SettingsUiState.Success(genres)
-            } else {
-                val errorMessage = (result as ResultOf.Failure<String>).error
-                SettingsUiState.Error(errorMessage)
-            }
+            val result = getGenresUseCase.invoke()
+            result.fold(
+                onSuccess = { genres ->
+                    _uiState.value = SettingsUiState.Success(genres)
+                },
+                onFailure = { exception ->
+                    _uiState.value = SettingsUiState.Error(exception.message ?: "Unknown error")
+                }
+            )
         }
     }
 
