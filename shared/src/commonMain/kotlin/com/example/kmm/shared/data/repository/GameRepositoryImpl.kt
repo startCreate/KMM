@@ -1,7 +1,7 @@
 package com.example.kmm.shared.data.repository
 
 import com.example.kmm.shared.data.api.ApiError
-import com.example.kmm.shared.data.api.RawgApiService
+import com.example.kmm.shared.data.api.ApiService
 import com.example.kmm.shared.data.local.database.GamesDatabase
 import com.example.kmm.shared.domain.entity.Game
 import com.example.kmm.shared.domain.entity.Genre
@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 
 class GameRepositoryImpl(
-    private val apiService: RawgApiService,
+    private val apiService: ApiService,
     private val database: GamesDatabase
 ) : GameRepository {
 
