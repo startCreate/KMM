@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -30,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.example.kmm.shared.presentation.entity.UiGame
 import com.example.kmm.shared.generated.resources.Res
 import com.example.kmm.shared.generated.resources.common_back
 import com.example.kmm.shared.generated.resources.game_details_description
@@ -42,6 +42,7 @@ import com.example.kmm.shared.generated.resources.game_details_title
 import com.example.kmm.shared.generated.resources.ic_arrow_back
 import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.LoadingIndicator
+import com.example.kmm.shared.presentation.entity.UiGame
 import com.example.kmm.shared.presentation.viewmodel.GameDetailsUiState
 import com.example.kmm.shared.presentation.viewmodel.GameDetailsViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -94,10 +95,13 @@ fun GameDetailsScreen(
             }
 
             is GameDetailsUiState.Success -> {
-                GameDetailsContent(
-                    game = state.game,
-                    modifier = Modifier.padding(paddingValues)
-                )
+                PullToRefreshBox(
+                    isRefreshing = uiState is GameDetailsUiState.Loading,
+                    onRefresh = { viewModel.loadGameDetails(gameId) },
+                    modifier = Modifier.fillMaxSize().padding(paddingValues)
+                ) {
+                    GameDetailsContent(game = state.game)
+                }
             }
         }
     }

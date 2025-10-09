@@ -2,9 +2,11 @@ package com.example.kmm.shared.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.kmm.shared.data.local.AppPreferencesManager
+import com.example.kmm.shared.domain.usecase.AppPreferencesUseCase
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresParams
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresUseCase
+import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresParams
+import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresUseCase
 import com.example.kmm.shared.presentation.entity.UiGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +30,8 @@ const val PAGE_SIZE = 10
 
 class GamesListViewModel(
     private val getGamesByGenresUseCase: GetGamesByGenresUseCase,
-    private val preferencesManager: AppPreferencesManager
+    private val refreshGamesByGenresUseCase: RefreshGamesByGenresUseCase,
+    private val appPreferencesUseCase: AppPreferencesUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<GamesListUiState>(GamesListUiState.Loading)
@@ -40,7 +43,7 @@ class GamesListViewModel(
 
     fun loadGames() {
         viewModelScope.launch {
-            preferencesManager.selectedGenres.collect { genres ->
+            appPreferencesUseCase.selectedGenres.collect { genres ->
                 loadGamesForGenres(genres)
             }
         }
@@ -53,7 +56,7 @@ class GamesListViewModel(
         _hasMorePages.value = true
 
         val params = GetGamesByGenresParams(genres, page = 1)
-        
+
         val result = getGamesByGenresUseCase.invoke(params)
         result.fold(
             onSuccess = { games ->
@@ -84,9 +87,9 @@ class GamesListViewModel(
 
                 _uiState.value = currentState.copy(isLoadingMore = true)
 
-                val selectedGenres = preferencesManager.selectedGenres.first()
+                val selectedGenres = appPreferencesUseCase.selectedGenres.first()
                 val params = GetGamesByGenresParams(selectedGenres, page = nextPage)
-                
+
                 val result = getGamesByGenresUseCase.invoke(params)
                 result.fold(
                     onSuccess = { newGames ->
@@ -111,6 +114,37 @@ class GamesListViewModel(
     }
 
     fun retryLoadGames() {
-        loadGames()
+        loadGames()}
+
+    fun refreshGames() {
+        viewModelScope.launch {
+            appPreferencesUseCase.selectedGenres.collect { genres ->
+
+                _uiState.value = GamesListUiState.Loading
+                _allGames.value = emptyList()
+                _currentPage.value = 1
+                _hasMorePages.value = true
+
+                val params = RefreshGamesByGenresParams(genres, page = 1)
+
+                val result = refreshGamesByGenresUseCase.invoke(params)
+                result.fold(
+                    onSuccess = { games ->
+                        _allGames.value = games
+                        _hasMorePages.value = games.size >= PAGE_SIZE
+                        _uiState.value = GamesListUiState.Success(
+                            games = games,
+                            isLoadingMore = false,
+                            hasMorePages = _hasMorePages.value,
+                            currentPage = 1
+                        )
+                    },
+                    onFailure = { exception ->
+                        _uiState.value =
+                            GamesListUiState.Error(exception.message ?: "Unknown error")
+                    }
+                )
+            }
+        }
     }
 }

@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -105,67 +106,72 @@ fun GamesListScreen(
             )
         }
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
+        PullToRefreshBox(
+            isRefreshing = uiState is GamesListUiState.Loading,
+            onRefresh = { viewModel.refreshGames() },
+            modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
-            when (val state = uiState) {
-                is GamesListUiState.Loading -> {
-                    LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(6) {
-                            GameCardSkeleton()
-                        }
-                    }
-                }
-
-                is GamesListUiState.Error -> {
-                    ErrorMessage(
-                        message = state.message,
-                        onRetry = { viewModel.retryLoadGames() }
-                    )
-                }
-
-                is GamesListUiState.Success -> {
-                    if (state.games.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.games_no_games),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                when (val state = uiState) {
+                    is GamesListUiState.Loading -> {
                         LazyColumn(
-                            state = listState,
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(state.games) { game ->
-                                GameCard(
-                                    game = game,
-                                    onClick = { onGameClick(game.id) }
+                            items(6) {
+                                GameCardSkeleton()
+                            }
+                        }
+                    }
+
+                    is GamesListUiState.Error -> {
+                        ErrorMessage(
+                            message = state.message,
+                            onRetry = { viewModel.retryLoadGames() }
+                        )
+                    }
+
+                    is GamesListUiState.Success -> {
+                        if (state.games.isEmpty()) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.games_no_games),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                        } else {
+                            LazyColumn(
+                                state = listState,
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(state.games) { game ->
+                                    GameCard(
+                                        game = game,
+                                        onClick = { onGameClick(game.id) }
+                                    )
+                                }
 
-                            if (state.isLoadingMore) {
-                                item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(24.dp),
-                                            strokeWidth = 2.dp
-                                        )
+                                if (state.isLoadingMore) {
+                                    item {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(24.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                        }
                                     }
                                 }
                             }

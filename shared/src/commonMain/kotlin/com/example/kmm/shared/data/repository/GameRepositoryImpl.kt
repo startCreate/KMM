@@ -52,6 +52,21 @@ class GameRepositoryImpl(
         .catch { e -> throw ApiError.UnknownError("Failed to get games: ${e.message}") }
         .flowOn(Dispatchers.IO)
 
+    override fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
+        val localGames = fetchGamesFromDatabase(genreIds)
+        try {
+            val apiGames = fetchGamesFromApi(genreIds, page)
+            saveGamesToDatabase(apiGames)
+            emit(apiGames)
+        } catch (e: Exception) {
+            if (localGames.isEmpty()) {
+                throw ApiError.UnknownError("No data available: ${e.message}")
+            }
+        }
+    }
+        .catch { e -> throw ApiError.UnknownError("Failed to get games: ${e.message}") }
+        .flowOn(Dispatchers.IO)
+
     override fun getGameDetails(gameId: Int): Flow<Game> = flow {
         try {
             val apiGame = fetchGameDetailsFromApi(gameId)
@@ -65,25 +80,6 @@ class GameRepositoryImpl(
         .catch { e -> throw ApiError.UnknownError("Failed to get game details: ${e.message}") }
         .flowOn(Dispatchers.IO)
 
-    override suspend fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Result<List<Game>> {
-        return try {
-            val apiGames = fetchGamesFromApi(genreIds, page)
-            saveGamesToDatabase(apiGames)
-            Result.success(apiGames)
-        } catch (e: Exception) {
-            Result.failure(ApiError.UnknownError("API error: ${e.message}"))
-        }
-    }
-
-    override suspend fun refreshGameDetails(gameId: Int): Result<Game> {
-        return try {
-            val apiGame = fetchGameDetailsFromApi(gameId)
-            saveGameToDatabase(apiGame)
-            Result.success(apiGame)
-        } catch (e: Exception) {
-            Result.failure(ApiError.UnknownError("API error: ${e.message}"))
-        }
-    }
 
     private suspend fun fetchGenresFromApi(): List<Genre> {
         val apiResponse = apiService.getGenres()

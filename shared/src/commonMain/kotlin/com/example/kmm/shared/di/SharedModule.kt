@@ -9,6 +9,7 @@ import com.example.kmm.shared.domain.usecase.AppPreferencesUseCase
 import com.example.kmm.shared.domain.usecase.GetGameDetailsUseCase
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresUseCase
 import com.example.kmm.shared.domain.usecase.GetGenresUseCase
+import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresUseCase
 import com.example.kmm.shared.presentation.viewmodel.GameDetailsViewModel
 import com.example.kmm.shared.presentation.viewmodel.GamesListViewModel
 import com.example.kmm.shared.presentation.viewmodel.OnboardingViewModel
@@ -26,9 +27,16 @@ val sharedModule = module {
     single { GetGenresUseCase(get()) }
     single { GetGamesByGenresUseCase(get()) }
     single { GetGameDetailsUseCase(get()) }
+    single { RefreshGamesByGenresUseCase(get()) }
 
     viewModel { OnboardingViewModel(get<GetGenresUseCase>(), get()) }
-    viewModel { GamesListViewModel(get<GetGamesByGenresUseCase>(), get()) }
+    viewModel {
+        GamesListViewModel(
+            get<GetGamesByGenresUseCase>(),
+            get<RefreshGamesByGenresUseCase>(),
+            get<AppPreferencesUseCase>()
+        )
+    }
     viewModel { GameDetailsViewModel(get<GetGameDetailsUseCase>()) }
     viewModel { SettingsViewModel(get<GetGenresUseCase>(), get()) }
 }
