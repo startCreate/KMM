@@ -13,8 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.example.kmm.shared.presentation.entity.UiGame
 import com.example.kmm.shared.generated.resources.Res
 import com.example.kmm.shared.generated.resources.common_settings
 import com.example.kmm.shared.generated.resources.games_no_games
@@ -52,8 +52,11 @@ import com.example.kmm.shared.generated.resources.ic_settings
 import com.example.kmm.shared.generated.resources.ic_star
 import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.shimmer
+import com.example.kmm.shared.presentation.entity.UiGame
 import com.example.kmm.shared.presentation.viewmodel.GamesListUiState
 import com.example.kmm.shared.presentation.viewmodel.GamesListViewModel
+import com.example.kmm.shared.utils.ScreenType
+import com.example.kmm.shared.utils.rememberResponsiveColumns
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.koinInject
@@ -67,6 +70,8 @@ fun GamesListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val listState = rememberLazyListState()
+
+    val columns = rememberResponsiveColumns(ScreenType.GameList)
 
     LaunchedEffect(Unit) {
         viewModel.loadGames()
@@ -107,6 +112,7 @@ fun GamesListScreen(
         }
     ) { paddingValues ->
         PullToRefreshBox(
+            // TODO: add refreshing ui state
             isRefreshing = uiState is GamesListUiState.Loading,
             onRefresh = { viewModel.refreshGames() },
             modifier = Modifier.fillMaxSize().padding(paddingValues)
@@ -117,11 +123,13 @@ fun GamesListScreen(
             ) {
                 when (val state = uiState) {
                     is GamesListUiState.Loading -> {
-                        LazyColumn(
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(columns),
                             contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            items(6) {
+                            items(6) { game ->
                                 GameCardSkeleton()
                             }
                         }
@@ -146,32 +154,32 @@ fun GamesListScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                        } else {
-                            LazyColumn(
-                                state = listState,
-                                contentPadding = PaddingValues(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                items(state.games) { game ->
-                                    GameCard(
-                                        game = game,
-                                        onClick = { onGameClick(game.id) }
-                                    )
-                                }
+                        }
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(columns),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(state.games) { game ->
+                                GameCard(
+                                    game = game,
+                                    onClick = { onGameClick(game.id) }
+                                )
+                            }
 
-                                if (state.isLoadingMore) {
-                                    item {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(24.dp),
-                                                strokeWidth = 2.dp
-                                            )
-                                        }
+                            if (state.isLoadingMore) {
+                                item {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(24.dp),
+                                            strokeWidth = 2.dp
+                                        )
                                     }
                                 }
                             }

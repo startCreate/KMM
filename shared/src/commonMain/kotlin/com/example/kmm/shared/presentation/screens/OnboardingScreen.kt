@@ -2,6 +2,7 @@ package com.example.kmm.shared.presentation.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,18 +33,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kmm.shared.generated.resources.Res
+import com.example.kmm.shared.generated.resources.onboarding_choose_genres
+import com.example.kmm.shared.generated.resources.onboarding_continue
+import com.example.kmm.shared.generated.resources.onboarding_subtitle
+import com.example.kmm.shared.generated.resources.onboarding_title
 import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.GenreSelectionGrid
 import com.example.kmm.shared.presentation.components.GenreSelectionGridSkeleton
 import com.example.kmm.shared.presentation.viewmodel.OnboardingUiState
 import com.example.kmm.shared.presentation.viewmodel.OnboardingViewModel
-import org.koin.compose.koinInject
+import com.example.kmm.shared.utils.ScreenType
+import com.example.kmm.shared.utils.rememberResponsiveColumns
 import org.jetbrains.compose.resources.stringResource
-import com.example.kmm.shared.generated.resources.Res
-import com.example.kmm.shared.generated.resources.onboarding_title
-import com.example.kmm.shared.generated.resources.onboarding_subtitle
-import com.example.kmm.shared.generated.resources.onboarding_continue
-import com.example.kmm.shared.generated.resources.onboarding_choose_genres
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +59,8 @@ fun OnboardingScreen(
     LaunchedEffect(Unit) {
         viewModel.loadGenres()
     }
+
+    val columns = rememberResponsiveColumns(ScreenType.Onboarding)
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing
@@ -70,7 +75,8 @@ fun OnboardingScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(bottom = 90.dp)
+                contentPadding = PaddingValues(bottom = 90.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
                     Column(
@@ -96,11 +102,11 @@ fun OnboardingScreen(
                     }
                 }
                 when (val state = uiState) {
-                    is OnboardingUiState.Loading -> {
-                        item {
-                            GenreSelectionGridSkeleton()
-                        }
-                    }
+                           is OnboardingUiState.Loading -> {
+                               item {
+                                   GenreSelectionGridSkeleton(columns = columns)
+                               }
+                           }
 
                     is OnboardingUiState.Error -> {
                         item {
@@ -116,7 +122,8 @@ fun OnboardingScreen(
                             GenreSelectionGrid(
                                 genres = state.genres,
                                 selectedGenres = selectedGenres,
-                                onGenreSelected = viewModel::selectGenre
+                                onGenreSelected = viewModel::selectGenre,
+                                columns = columns
                             )
                         }
                     }
@@ -173,7 +180,13 @@ fun OnboardingScreen(
                         )
                     ) {
                         Text(
-                            text = if (selectedGenres.isEmpty()) stringResource(Res.string.onboarding_choose_genres) else stringResource(Res.string.onboarding_continue),
+                            text = if (selectedGenres.isEmpty()) {
+                                stringResource(Res.string.onboarding_choose_genres)
+                            } else {
+                                stringResource(
+                                    Res.string.onboarding_continue
+                                )
+                            },
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium
                         )

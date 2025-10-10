@@ -39,16 +39,17 @@ import com.example.kmm.shared.presentation.entity.UiGenre
 fun GenreSelectionGrid(
     genres: List<UiGenre>,
     selectedGenres: List<Int>,
-    onGenreSelected: (Int) -> Unit
+    onGenreSelected: (Int) -> Unit,
+    columns: Int = 2
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        genres.chunked(2).forEach { rowGenres ->
+        genres.chunked(columns).forEach { rowGenres ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 rowGenres.forEach { genre ->
                     GenreCard(
@@ -58,7 +59,7 @@ fun GenreSelectionGrid(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                if (rowGenres.size == 1) {
+                repeat(columns - rowGenres.size) {
                     Spacer(modifier = Modifier.weight(1f))
                 }
             }
@@ -75,11 +76,11 @@ fun GenreCard(
 ) {
 
     val scale by animateFloatAsState(
-        targetValue = if (isSelected) 1.05f else 1f,
+        targetValue = if (isSelected) 1.04f else 1f,
         label = "scaleAnim"
     )
     Box(
-        modifier = modifier
+        modifier = modifier.padding(2.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -101,7 +102,7 @@ fun GenreCard(
             ),
             border = if (isSelected) {
                 androidx.compose.foundation.BorderStroke(
-                    width = 3.dp,
+                    width = 2.dp,
                     color = Color.Green
                 )
             } else null,
@@ -202,22 +203,21 @@ fun GenreCardSkeleton(
 }
 
 @Composable
-fun GenreSelectionGridSkeleton() {
+fun GenreSelectionGridSkeleton(columns: Int = 2) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         repeat(3) { rowIndex ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                GenreCardSkeleton(
-                    modifier = Modifier.weight(1f)
-                )
-                GenreCardSkeleton(
-                    modifier = Modifier.weight(1f)
-                )
+                repeat(columns) {
+                    GenreCardSkeleton(
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }

@@ -46,6 +46,8 @@ import com.example.kmm.shared.presentation.components.GenreSelectionGridSkeleton
 import com.example.kmm.shared.presentation.components.ThemeToggleSection
 import com.example.kmm.shared.presentation.viewmodel.SettingsUiState
 import com.example.kmm.shared.presentation.viewmodel.SettingsViewModel
+import com.example.kmm.shared.utils.ScreenType
+import com.example.kmm.shared.utils.rememberResponsiveColumns
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.koinInject
@@ -59,6 +61,8 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val selectedGenres by viewModel.selectedGenres.collectAsState(emptyList())
     val isDarkTheme by viewModel.isDarkTheme.collectAsState(false)
+
+    val columns = rememberResponsiveColumns(ScreenType.Settings)
 
     LaunchedEffect(Unit) {
         viewModel.loadGenres()
@@ -126,7 +130,7 @@ fun SettingsScreen(
                 when (val state = uiState) {
                     is SettingsUiState.Loading -> {
                         item {
-                            GenreSelectionGridSkeleton()
+                            GenreSelectionGridSkeleton(columns = columns)
                         }
                     }
 
@@ -144,7 +148,8 @@ fun SettingsScreen(
                             GenreSelectionGrid(
                                 genres = state.genres,
                                 selectedGenres = selectedGenres,
-                                onGenreSelected = viewModel::toggleGenre
+                                onGenreSelected = viewModel::toggleGenre,
+                                columns = columns
                             )
                         }
                     }
@@ -217,4 +222,3 @@ fun SettingsScreen(
         }
     }
 }
-
