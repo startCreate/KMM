@@ -31,6 +31,7 @@ val sharedModule = module {
     single { GetGenresUseCase(get()) }
     single { GetGamesByGenresUseCase(get()) }
     single { GetGameDetailsUseCase(get()) }
+    single { RefreshGamesByGenresUseCase(get()) }
 
     viewModel { OnboardingViewModel(get<GetGenresUseCase>(), get()) }
     viewModel {

@@ -1,7 +1,9 @@
 package com.example.kmm.shared.data.api
 
+import com.example.kmm.shared.config.BuildKonfig
+
 object ApiConfig {
-    const val BASE_URL = "https://api.rawg.io/api"
-    const val API_KEY = "bf2c5e24194f4e6cba2dc97a7fe8ee1a"
+    val BASE_URL = BuildKonfig.BASE_URL
+    val API_KEY = BuildKonfig.API_KEY
     const val PAGE_SIZE = 10
 }

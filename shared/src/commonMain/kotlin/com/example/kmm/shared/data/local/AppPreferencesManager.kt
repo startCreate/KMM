@@ -5,8 +5,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 
 class AppPreferencesManager(
@@ -14,31 +18,37 @@ class AppPreferencesManager(
 ) {
     val selectedGenres: Flow<List<Int>> = dataStore.data.map { prefs ->
         prefs[SELECTED_GENRES_KEY]?.mapNotNull { it.toIntOrNull() } ?: emptyList()
-    }
+    }.flowOn(Dispatchers.IO)
 
     val isOnboardingCompleted: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[ONBOARDING_COMPLETED_KEY] ?: false
-    }
+    }.flowOn(Dispatchers.IO)
 
     val isDarkTheme: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[DARK_THEME_KEY] ?: false
-    }
+    }.flowOn(Dispatchers.IO)
 
     suspend fun setSelectedGenres(genreIds: List<Int>) {
-        dataStore.edit { prefs ->
-            prefs[SELECTED_GENRES_KEY] = genreIds.map { it.toString() }.toSet()
+        withContext(Dispatchers.IO) {
+            dataStore.edit { prefs ->
+                prefs[SELECTED_GENRES_KEY] = genreIds.map { it.toString() }.toSet()
+            }
         }
     }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
-        dataStore.edit { prefs ->
-            prefs[ONBOARDING_COMPLETED_KEY] = completed
+        withContext(Dispatchers.IO) {
+            dataStore.edit { prefs ->
+                prefs[ONBOARDING_COMPLETED_KEY] = completed
+            }
         }
     }
 
     suspend fun setDarkTheme(isDark: Boolean) {
-        dataStore.edit { prefs ->
-            prefs[DARK_THEME_KEY] = isDark
+        withContext(Dispatchers.IO) {
+            dataStore.edit { prefs ->
+                prefs[DARK_THEME_KEY] = isDark
+            }
         }
     }
 

@@ -64,8 +64,13 @@ androidApp/build/
 # macOS
 .DS_Store
 
-# API Keys (if stored in properties)
+# API Keys and Environment files
 gradle.properties
+api-keys.properties
+.env
+.env.local
+.env.production
+.env.development
 # Uncomment if you want to ignore API keys
 # rawg_api_key=*
 

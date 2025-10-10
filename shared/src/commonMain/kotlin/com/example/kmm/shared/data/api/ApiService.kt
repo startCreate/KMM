@@ -13,7 +13,7 @@ class ApiService(
     
     suspend fun getGenres(): GenresResponse {
         return try {
-            httpClient.get("/genres") {
+            httpClient.get("/api/genres") {
                 parameter("key", ApiConfig.API_KEY)
             }.body<GenresResponse>()
         } catch (e: Exception) {
@@ -24,7 +24,7 @@ class ApiService(
     suspend fun getGamesByGenres(genreIds: List<Int>, page: Int = 1): GameResponse {
         val genresParam = genreIds.joinToString(",")
         return try {
-            httpClient.get("/games") {
+            httpClient.get("/api/games") {
                 parameter("key", ApiConfig.API_KEY)
                 parameter("genres", genresParam)
                 parameter("page", page)
@@ -38,7 +38,7 @@ class ApiService(
     
     suspend fun getGameDetails(gameId: Int): Game {
         return try {
-            httpClient.get("/games/$gameId") {
+            httpClient.get("/api/games/$gameId") {
                 parameter("key", ApiConfig.API_KEY)
             }.body<Game>()
         } catch (e: Exception) {

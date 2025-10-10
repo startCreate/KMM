@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.library")
@@ -6,6 +8,7 @@ plugins {
     id("org.jetbrains.compose")
     id("io.gitlab.arturbosch.detekt")
     id("app.cash.sqldelight") version "2.1.0"
+    id("com.codingfeline.buildkonfig") version "0.13.3"
 }
 
 kotlin {
@@ -156,4 +159,33 @@ detekt {
     buildUponDefaultConfig = true
     allRules = false
     config.setFrom("$rootDir/detekt.yml")
+}
+
+// BuildKonfig configuration
+buildkonfig {
+    packageName = "com.example.kmm.shared.config"
+    
+    val apiKeysFile = rootProject.file("api-keys.properties")
+    if (!apiKeysFile.exists()) {
+        throw GradleException("api-keys.properties file not found!")
+    }
+    
+    val apiKeys = Properties().apply {
+        load(apiKeysFile.inputStream())
+    }
+    
+    defaultConfigs {
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "BASE_URL", apiKeys.getProperty("api.base.url"))
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "API_KEY", apiKeys.getProperty("api.key"))
+    }
+    
+    defaultConfigs("debug") {
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "BASE_URL", apiKeys.getProperty("api.base.url.develop", apiKeys.getProperty("api.base.url")))
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "API_KEY", apiKeys.getProperty("api.key.develop", apiKeys.getProperty("api.key")))
+    }
+    
+    defaultConfigs("release") {
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "BASE_URL", apiKeys.getProperty("api.base.url.production", apiKeys.getProperty("api.base.url")))
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "API_KEY", apiKeys.getProperty("api.key.production", apiKeys.getProperty("api.key")))
+    }
 }
