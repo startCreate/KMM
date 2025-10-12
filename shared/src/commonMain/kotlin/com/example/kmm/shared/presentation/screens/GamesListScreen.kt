@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -69,24 +69,18 @@ fun GamesListScreen(
     viewModel: GamesListViewModel = koinInject()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
 
     val columns = rememberResponsiveColumns(ScreenType.GameList)
 
-    LaunchedEffect(Unit) {
-        viewModel.loadGames()
-    }
-
     LaunchedEffect(listState) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo }
-            .collect { visibleItems ->
-                if (visibleItems.isNotEmpty()) {
-                    val lastVisibleItem = visibleItems.last()
-                    val totalItems = listState.layoutInfo.totalItemsCount
+        snapshotFlow { listState.layoutInfo }
+            .collect { layoutInfo ->
+                val totalItems = layoutInfo.totalItemsCount
+                val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
 
-                    if (lastVisibleItem.index >= totalItems - 3) {
-                        viewModel.loadMoreGames()
-                    }
+                if (lastVisibleItemIndex >= totalItems - 3 && totalItems > 0) {
+                    viewModel.loadMoreGames()
                 }
             }
     }
@@ -126,7 +120,8 @@ fun GamesListScreen(
                             columns = GridCells.Fixed(columns),
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            state = listState
                         ) {
                             items(6) { game ->
                                 GameCardSkeleton()
@@ -158,7 +153,8 @@ fun GamesListScreen(
                             columns = GridCells.Fixed(columns),
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            state = listState
                         ) {
                             items(state.games) { game ->
                                 GameCard(

@@ -21,7 +21,6 @@ class GameRepositoryImpl(
 ) : GameRepository {
 
     override fun getGenres(): Flow<List<Genre>> = flow {
-
         try {
             val apiGenres = fetchGenresFromApi()
             saveGenresToDatabase(apiGenres)
@@ -39,21 +38,29 @@ class GameRepositoryImpl(
         .flowOn(Dispatchers.IO)
 
     override fun getGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
-        val localGames = fetchGamesFromDatabase(genreIds)
-
-        if (localGames.isNotEmpty()) {
-            val games = mapDatabaseGamesToDomain(localGames)
-            emit(games)
+        if (page == 1) {
+            val localGames = fetchGamesFromDatabase(genreIds)
+            if (localGames.isNotEmpty()) {
+                val games = mapDatabaseGamesToDomain(localGames)
+                emit(games)
+            }
         }
 
         try {
             val apiGames = fetchGamesFromApi(genreIds, page)
-            saveGamesToDatabase(apiGames)
+            if (page == 1) {
+                saveGamesToDatabase(apiGames)
+            }
             emit(apiGames)
         } catch (e: Exception) {
-            if (localGames.isEmpty()) {
+            if (page == 1) {
+                val localGames = fetchGamesFromDatabase(genreIds)
+                if (localGames.isEmpty()) {
+                    crashlytics.logException(e)
+                    throw ApiError.UnknownError("No data available: ${e.message}")
+                }
+            } else {
                 crashlytics.logException(e)
-                throw ApiError.UnknownError("No data available: ${e.message}")
             }
         }
     }
