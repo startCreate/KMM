@@ -84,6 +84,13 @@ kotlin {
 
             }
         }
+        val commonTest by getting {
+            dependencies {
+                // Testing
+                implementation("org.jetbrains.kotlin:kotlin-test")
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+            }
+        }
         val androidMain by getting {
             dependencies {
                 implementation("io.ktor:ktor-client-android:3.0.0")
