@@ -112,8 +112,7 @@ fun GamesListScreen(
         }
     ) { paddingValues ->
         PullToRefreshBox(
-            // TODO: add refreshing ui state
-            isRefreshing = uiState is GamesListUiState.Loading,
+            isRefreshing = (uiState as? GamesListUiState.Loading)?.isRefreshActive ?: false,
             onRefresh = { viewModel.refreshGames() },
             modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {

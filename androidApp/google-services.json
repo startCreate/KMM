@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "941347085343",
+    "project_id": "compose-multiplatform-1a779",
+    "storage_bucket": "compose-multiplatform-1a779.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:941347085343:android:dc9894e91e648d48e8092a",
+        "android_client_info": {
+          "package_name": "com.example.kmm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTuI0zPZReSXFJhDnNQPoZJAEjimPfwjw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:941347085343:android:dc9894e91e648d48e8092a",
+        "android_client_info": {
+          "package_name": "com.example.kmm.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTuI0zPZReSXFJhDnNQPoZJAEjimPfwjw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

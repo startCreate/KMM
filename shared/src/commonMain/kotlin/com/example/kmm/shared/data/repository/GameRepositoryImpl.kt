@@ -6,6 +6,7 @@ import com.example.kmm.shared.data.local.database.GamesDatabase
 import com.example.kmm.shared.domain.entity.Game
 import com.example.kmm.shared.domain.entity.Genre
 import com.example.kmm.shared.domain.repository.GameRepository
+import com.example.kmm.shared.firebase.CrashlyticsManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
@@ -15,25 +16,31 @@ import kotlinx.coroutines.flow.flowOn
 
 class GameRepositoryImpl(
     private val apiService: ApiService,
-    private val database: GamesDatabase
+    private val database: GamesDatabase,
+    private val crashlytics: CrashlyticsManager
 ) : GameRepository {
 
     override fun getGenres(): Flow<List<Genre>> = flow {
+
         try {
             val apiGenres = fetchGenresFromApi()
             saveGenresToDatabase(apiGenres)
             emit(apiGenres)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            crashlytics.logException(e)
             val localGenres = fetchGenresFromDatabase()
             emit(localGenres)
         }
     }
-        .catch { e -> throw ApiError.UnknownError("Failed to get genres: ${e.message}") }
+        .catch { e ->
+            crashlytics.logException(e)
+            throw ApiError.UnknownError("Failed to get genres: ${e.message}")
+        }
         .flowOn(Dispatchers.IO)
 
     override fun getGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
         val localGames = fetchGamesFromDatabase(genreIds)
-        
+
         if (localGames.isNotEmpty()) {
             val games = mapDatabaseGamesToDomain(localGames)
             emit(games)
@@ -45,11 +52,17 @@ class GameRepositoryImpl(
             emit(apiGames)
         } catch (e: Exception) {
             if (localGames.isEmpty()) {
+                crashlytics.logException(e)
                 throw ApiError.UnknownError("No data available: ${e.message}")
             }
         }
     }
-        .catch { e -> throw ApiError.UnknownError("Failed to get games: ${e.message}") }
+        .catch { e ->
+            {
+                crashlytics.logException(e)
+                throw ApiError.UnknownError("Failed to get games: ${e.message}")
+            }
+        }
         .flowOn(Dispatchers.IO)
 
     override fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
@@ -60,11 +73,17 @@ class GameRepositoryImpl(
             emit(apiGames)
         } catch (e: Exception) {
             if (localGames.isEmpty()) {
+                crashlytics.logException(e)
                 throw ApiError.UnknownError("No data available: ${e.message}")
             }
         }
     }
-        .catch { e -> throw ApiError.UnknownError("Failed to get games: ${e.message}") }
+        .catch { e ->
+            {
+                crashlytics.logException(e)
+                throw ApiError.UnknownError("Failed to get games: ${e.message}")
+            }
+        }
         .flowOn(Dispatchers.IO)
 
     override fun getGameDetails(gameId: Int): Flow<Game> = flow {
@@ -77,7 +96,12 @@ class GameRepositoryImpl(
             emit(game)
         }
     }
-        .catch { e -> throw ApiError.UnknownError("Failed to get game details: ${e.message}") }
+        .catch { e ->
+            {
+                crashlytics.logException(e)
+                throw ApiError.UnknownError("Failed to get game details: ${e.message}")
+            }
+        }
         .flowOn(Dispatchers.IO)
 
 
@@ -184,7 +208,7 @@ class GameRepositoryImpl(
         val localGame = database.gamesQueries.selectGameById(gameId.toLong())
             .executeAsOneOrNull()
             ?: throw ApiError.UnknownError("Game not found")
-        
+
         val genres = database.gamesQueries.selectGenresForGame(localGame.id)
             .executeAsList()
             .map { genreEntity ->
@@ -194,7 +218,7 @@ class GameRepositoryImpl(
                     imageBackground = genreEntity.image_background
                 )
             }
-        
+
         return Game(
             id = localGame.id.toInt(),
             name = localGame.name,

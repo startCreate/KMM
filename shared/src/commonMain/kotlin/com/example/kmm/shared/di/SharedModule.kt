@@ -26,7 +26,7 @@ val sharedModule = module {
 
     single { AppPreferencesManager(get()) }
     single { AppPreferencesUseCase(get()) }
-    single<GameRepository> { GameRepositoryImpl(get(), get<GamesDatabase>()) }
+    single<GameRepository> { GameRepositoryImpl(get(), get<GamesDatabase>(), get()) }
 
     single { GetGenresUseCase(get()) }
     single { GetGamesByGenresUseCase(get()) }

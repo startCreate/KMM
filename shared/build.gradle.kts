@@ -12,13 +12,9 @@ plugins {
 }
 
 kotlin {
-    androidTarget {
-        compilations.all {
-            kotlinOptions {
-                jvmTarget = "1.8"
-            }
-        }
-    }
+    jvmToolchain(17)
+    
+    androidTarget()
     
     listOf(
         iosX64(),
@@ -97,6 +93,12 @@ kotlin {
                 
                 // SQLDelight Android driver
                 implementation("app.cash.sqldelight:android-driver:2.1.0")
+                
+                // Firebase for Android
+                implementation(project.dependencies.platform("com.google.firebase:firebase-bom:33.7.0"))
+                implementation("com.google.firebase:firebase-crashlytics-ktx")
+                implementation("com.google.firebase:firebase-analytics-ktx")
+                implementation("com.google.firebase:firebase-config-ktx")
             }
         }
         val iosX64Main by getting
@@ -133,8 +135,8 @@ android {
         minSdk = 24
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     
     lint {

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 sealed class GamesListUiState {
-    object Loading : GamesListUiState()
+    data class Loading(val isRefreshActive: Boolean = false) : GamesListUiState()
     data class Success(
         val games: List<UiGame>,
         val isLoadingMore: Boolean = false,
@@ -34,7 +34,7 @@ class GamesListViewModel(
     private val appPreferencesUseCase: AppPreferencesUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<GamesListUiState>(GamesListUiState.Loading)
+    private val _uiState = MutableStateFlow<GamesListUiState>(GamesListUiState.Loading())
     val uiState: StateFlow<GamesListUiState> = _uiState.asStateFlow()
 
     private val _allGames = MutableStateFlow<List<UiGame>>(emptyList())
@@ -50,7 +50,7 @@ class GamesListViewModel(
     }
 
     private suspend fun loadGamesForGenres(genres: List<Int>) {
-        _uiState.value = GamesListUiState.Loading
+        _uiState.value = GamesListUiState.Loading()
         _allGames.value = emptyList()
         _currentPage.value = 1
         _hasMorePages.value = true
@@ -114,13 +114,14 @@ class GamesListViewModel(
     }
 
     fun retryLoadGames() {
-        loadGames()}
+        loadGames()
+    }
 
     fun refreshGames() {
         viewModelScope.launch {
             appPreferencesUseCase.selectedGenres.collect { genres ->
 
-                _uiState.value = GamesListUiState.Loading
+                _uiState.value = GamesListUiState.Loading(isRefreshActive = true)
                 _allGames.value = emptyList()
                 _currentPage.value = 1
                 _hasMorePages.value = true

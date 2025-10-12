@@ -28,6 +28,10 @@ class AppPreferencesManager(
         prefs[DARK_THEME_KEY] ?: false
     }.flowOn(Dispatchers.IO)
 
+    val isThemeUserSelected: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[THEME_USER_SELECTED_KEY] ?: false
+    }.flowOn(Dispatchers.IO)
+
     suspend fun setSelectedGenres(genreIds: List<Int>) {
         withContext(Dispatchers.IO) {
             dataStore.edit { prefs ->
@@ -48,6 +52,15 @@ class AppPreferencesManager(
         withContext(Dispatchers.IO) {
             dataStore.edit { prefs ->
                 prefs[DARK_THEME_KEY] = isDark
+                prefs[THEME_USER_SELECTED_KEY] = true
+            }
+        }
+    }
+
+    suspend fun setDarkThemeFromRemoteConfig(isDark: Boolean) {
+        withContext(Dispatchers.IO) {
+            dataStore.edit { prefs ->
+                prefs[DARK_THEME_KEY] = isDark
             }
         }
     }
@@ -56,5 +69,6 @@ class AppPreferencesManager(
         private val SELECTED_GENRES_KEY = stringSetPreferencesKey("selected_genres")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
         private val DARK_THEME_KEY = booleanPreferencesKey("dark_theme")
+        private val THEME_USER_SELECTED_KEY = booleanPreferencesKey("theme_user_selected")
     }
 }
