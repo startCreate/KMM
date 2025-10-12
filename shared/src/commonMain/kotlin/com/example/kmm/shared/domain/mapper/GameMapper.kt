@@ -1,8 +1,8 @@
 package com.example.kmm.shared.domain.mapper
 
-import com.example.kmm.shared.domain.entity.Game
-import com.example.kmm.shared.domain.entity.Genre
-import com.example.kmm.shared.domain.entity.Platform
+import com.example.kmm.shared.data.api.models.Game
+import com.example.kmm.shared.data.api.models.Genre
+import com.example.kmm.shared.data.api.models.Platform
 import com.example.kmm.shared.presentation.entity.UiGame
 import com.example.kmm.shared.presentation.entity.UiGenre
 import com.example.kmm.shared.presentation.entity.UiPlatform

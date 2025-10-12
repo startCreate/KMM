@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -39,19 +40,22 @@ import com.example.kmm.shared.generated.resources.onboarding_continue
 import com.example.kmm.shared.generated.resources.onboarding_subtitle
 import com.example.kmm.shared.generated.resources.onboarding_title
 import com.example.kmm.shared.presentation.components.ErrorMessage
+import com.example.kmm.shared.presentation.components.EmptyStateContent
 import com.example.kmm.shared.presentation.components.GenreSelectionGrid
 import com.example.kmm.shared.presentation.components.GenreSelectionGridSkeleton
+import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.presentation.utils.ScreenType
+import com.example.kmm.shared.presentation.utils.rememberResponsiveColumns
 import com.example.kmm.shared.presentation.viewmodel.OnboardingUiState
 import com.example.kmm.shared.presentation.viewmodel.OnboardingViewModel
-import com.example.kmm.shared.utils.ScreenType
-import com.example.kmm.shared.utils.rememberResponsiveColumns
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
-    onContinue: () -> Unit, viewModel: OnboardingViewModel = koinInject()
+    onContinue: () -> Unit,
+    viewModel: OnboardingViewModel = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val selectedGenres by viewModel.selectedGenres.collectAsState(emptyList())
@@ -60,8 +64,27 @@ fun OnboardingScreen(
         viewModel.loadGenres()
     }
 
-    val columns = rememberResponsiveColumns(ScreenType.Onboarding)
+    OnboardingScreenContent(
+        uiState,
+        selectedGenres,
+        {
+            viewModel.setOnboardingCompleted()
+            onContinue()
+        },
+        viewModel::retryLoadGenres,
+        viewModel::selectGenre
+    )
+}
 
+@Composable
+fun OnboardingScreenContent(
+    uiState: OnboardingUiState,
+    selectedGenres: List<Int>,
+    onContinue: () -> Unit,
+    retryLoadGenres: () -> Unit,
+    selectGenre: (genreId: Int) -> Unit,
+) {
+    val columns = rememberResponsiveColumns(ScreenType.Onboarding)
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
@@ -102,35 +125,43 @@ fun OnboardingScreen(
                     }
                 }
                 when (val state = uiState) {
-                           is OnboardingUiState.Loading -> {
-                               item {
-                                   GenreSelectionGridSkeleton(columns = columns)
-                               }
-                           }
+                    is OnboardingUiState.Loading -> {
+                        item {
+                            GenreSelectionGridSkeleton(columns = columns)
+                        }
+                    }
 
                     is OnboardingUiState.Error -> {
                         item {
                             ErrorMessage(
                                 message = state.message,
-                                onRetry = { viewModel.retryLoadGenres() }
+                                onRetry = retryLoadGenres
                             )
                         }
                     }
 
                     is OnboardingUiState.Success -> {
-                        item {
-                            GenreSelectionGrid(
-                                genres = state.genres,
-                                selectedGenres = selectedGenres,
-                                onGenreSelected = viewModel::selectGenre,
-                                columns = columns
-                            )
+                        if (state.genres.isEmpty()) {
+                            item {
+                                EmptyStateContent(
+                                    onRetry = retryLoadGenres
+                                )
+                            }
+                        } else {
+                            item {
+                                GenreSelectionGrid(
+                                    genres = state.genres,
+                                    selectedGenres = selectedGenres,
+                                    onGenreSelected = selectGenre,
+                                    columns = columns
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            if (uiState is OnboardingUiState.Success) {
+            if (uiState is OnboardingUiState.Success && uiState.genres.isNotEmpty()) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -150,10 +181,7 @@ fun OnboardingScreen(
                     )
 
                     Button(
-                        onClick = {
-                            viewModel.setOnboardingCompleted()
-                            onContinue()
-                        },
+                        onClick = onContinue,
                         enabled = selectedGenres.isNotEmpty(),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -196,3 +224,82 @@ fun OnboardingScreen(
         }
     }
 }
+
+@Preview
+@Composable
+fun OnboardingScreenPreview() {
+    MaterialTheme {
+        OnboardingScreenContent(
+            uiState = OnboardingUiState.Success(
+                genres = listOf(
+                    UiGenre(
+                        1,
+                        "Action",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        2,
+                        "Adventure",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        3,
+                        "RPG",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        4,
+                        "Strategy",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        5,
+                        "Simulation",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        6,
+                        "Sports",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        7,
+                        "Racing",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        8,
+                        "Fighting",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        9,
+                        "Puzzle",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        10,
+                        "Arcade",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        11,
+                        "Platformer",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        12,
+                        "Shooter",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    )
+                )
+            ),
+            selectedGenres = listOf(1, 3, 5), // Some genres selected
+            onContinue = { },
+            retryLoadGenres = { },
+            selectGenre = { }
+        )
+    }
+}
+
+

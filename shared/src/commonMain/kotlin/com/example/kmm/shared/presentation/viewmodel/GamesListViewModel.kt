@@ -3,7 +3,7 @@ package com.example.kmm.shared.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kmm.shared.data.api.ApiConfig.PAGE_SIZE
-import com.example.kmm.shared.domain.usecase.AppPreferencesUseCase
+import com.example.kmm.shared.domain.usecase.GetSelectedGenresUseCase
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresParams
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresUseCase
 import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresParams
@@ -25,13 +25,13 @@ sealed class GamesListUiState {
         val currentPage: Int = 1
     ) : GamesListUiState()
 
-    data class Error(val message: String) : GamesListUiState()
+    data class Error(val message: String?) : GamesListUiState()
 }
 
 class GamesListViewModel(
     private val getGamesByGenresUseCase: GetGamesByGenresUseCase,
     private val refreshGamesByGenresUseCase: RefreshGamesByGenresUseCase,
-    private val appPreferencesUseCase: AppPreferencesUseCase
+    private val getSelectedGenresUseCase: GetSelectedGenresUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<GamesListUiState>(GamesListUiState.Loading())
@@ -43,7 +43,7 @@ class GamesListViewModel(
 
     init {
         viewModelScope.launch {
-            appPreferencesUseCase.selectedGenres.collect { genres ->
+            getSelectedGenresUseCase.invoke().collect { genres ->
                 loadGamesForGenres(genres)
             }
         }
@@ -66,7 +66,7 @@ class GamesListViewModel(
                         )
                     },
                     onFailure = { error ->
-                        _uiState.value = GamesListUiState.Error(error.message ?: "Unknown error")
+                        _uiState.value = GamesListUiState.Error(error.message)
                     }
                 )
             }
@@ -89,7 +89,7 @@ class GamesListViewModel(
 
         viewModelScope.launch {
             try {
-                val selectedGenres = appPreferencesUseCase.selectedGenres.first()
+                val selectedGenres = getSelectedGenresUseCase.invoke().first()
                 val params = GetGamesByGenresParams(selectedGenres, page = currentPage)
                 getGamesByGenresUseCase.invoke(params).collect { result ->
                     result.fold(
@@ -108,7 +108,7 @@ class GamesListViewModel(
                             _uiState.update { state ->
                                 if (state is GamesListUiState.Success) {
                                     state.copy(isLoadingMore = false)
-                                } else GamesListUiState.Error(error.message ?: "Unknown error")
+                                } else GamesListUiState.Error(error.message)
                             }
                         }
                     )
@@ -121,7 +121,7 @@ class GamesListViewModel(
 
     fun refreshGames() {
         viewModelScope.launch {
-            val genres = appPreferencesUseCase.selectedGenres.first()
+            val genres = getSelectedGenresUseCase.invoke().first()
             currentPage = 1
             _uiState.value = GamesListUiState.Loading(isRefreshActive = true)
             val params = RefreshGamesByGenresParams(genres, page = 1)
@@ -134,7 +134,7 @@ class GamesListViewModel(
                     )
                 },
                 onFailure = { exception ->
-                    _uiState.value = GamesListUiState.Error(exception.message ?: "Unknown error")
+                    _uiState.value = GamesListUiState.Error(exception.message)
                 }
             )
         }
@@ -144,7 +144,7 @@ class GamesListViewModel(
         val currentState = _uiState.value
         if (currentState is GamesListUiState.Error) {
             viewModelScope.launch {
-                val genres = appPreferencesUseCase.selectedGenres.first()
+                val genres = getSelectedGenresUseCase.invoke().first()
                 loadGamesForGenres(genres)
             }
         }

@@ -65,8 +65,6 @@ androidApp/build/
 .DS_Store
 
 # API Keys and Environment files
-gradle.properties
-api-keys.properties
 .env
 .env.local
 .env.production

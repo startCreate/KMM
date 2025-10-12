@@ -1,4 +1,4 @@
-package com.example.kmm.shared.domain.entity
+package com.example.kmm.shared.data.api.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

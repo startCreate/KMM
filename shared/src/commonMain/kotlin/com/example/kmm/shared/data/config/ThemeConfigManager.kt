@@ -1,4 +1,4 @@
-package com.example.kmm.shared.config
+package com.example.kmm.shared.data.config
 
 import com.example.kmm.shared.data.local.AppPreferencesManager
 import com.example.kmm.shared.firebase.CrashlyticsManager

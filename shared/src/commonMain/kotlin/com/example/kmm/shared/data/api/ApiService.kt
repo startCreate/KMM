@@ -1,16 +1,17 @@
 package com.example.kmm.shared.data.api
 
-import com.example.kmm.shared.domain.entity.Game
-import com.example.kmm.shared.domain.entity.GameResponse
-import com.example.kmm.shared.domain.entity.GenresResponse
-import io.ktor.client.*
-import io.ktor.client.call.*
-import io.ktor.client.request.*
+import com.example.kmm.shared.data.api.models.Game
+import com.example.kmm.shared.data.api.models.GameResponse
+import com.example.kmm.shared.data.api.models.GenresResponse
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 
 class ApiService(
     private val httpClient: HttpClient
 ) {
-    
+
     suspend fun getGenres(): GenresResponse {
         return try {
             httpClient.get("/api/genres") {
@@ -20,7 +21,7 @@ class ApiService(
             throw e.mapExceptionToApiError()
         }
     }
-    
+
     suspend fun getGamesByGenres(genreIds: List<Int>, page: Int = 1): GameResponse {
         val genresParam = genreIds.joinToString(",")
         return try {
@@ -35,7 +36,7 @@ class ApiService(
             throw e.mapExceptionToApiError()
         }
     }
-    
+
     suspend fun getGameDetails(gameId: Int): Game {
         return try {
             httpClient.get("/api/games/$gameId") {

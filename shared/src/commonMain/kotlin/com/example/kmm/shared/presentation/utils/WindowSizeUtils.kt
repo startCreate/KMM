@@ -1,4 +1,4 @@
-package com.example.kmm.shared.utils
+package com.example.kmm.shared.presentation.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity

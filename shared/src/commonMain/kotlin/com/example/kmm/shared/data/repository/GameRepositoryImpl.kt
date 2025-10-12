@@ -2,9 +2,9 @@ package com.example.kmm.shared.data.repository
 
 import com.example.kmm.shared.data.api.ApiError
 import com.example.kmm.shared.data.api.ApiService
+import com.example.kmm.shared.data.api.models.Game
+import com.example.kmm.shared.data.api.models.Genre
 import com.example.kmm.shared.data.local.database.GamesDatabase
-import com.example.kmm.shared.domain.entity.Game
-import com.example.kmm.shared.domain.entity.Genre
 import com.example.kmm.shared.domain.repository.GameRepository
 import com.example.kmm.shared.firebase.CrashlyticsManager
 import kotlinx.coroutines.Dispatchers
@@ -38,13 +38,16 @@ class GameRepositoryImpl(
         .flowOn(Dispatchers.IO)
 
     override fun getGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
-        if (page == 1) {
-            val localGames = fetchGamesFromDatabase(genreIds)
-            if (localGames.isNotEmpty()) {
-                val games = mapDatabaseGamesToDomain(localGames)
-                emit(games)
+        if (genreIds.isEmpty()) {
+            emit(emptyList())
+        } else
+            if (page == 1) {
+                val localGames = fetchGamesFromDatabase(genreIds)
+                if (localGames.isNotEmpty()) {
+                    val games = mapDatabaseGamesToDomain(localGames)
+                    emit(games)
+                }
             }
-        }
 
         try {
             val apiGames = fetchGamesFromApi(genreIds, page)

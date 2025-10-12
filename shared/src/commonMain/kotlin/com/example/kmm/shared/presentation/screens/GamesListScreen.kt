@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -34,6 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,15 +57,20 @@ import com.example.kmm.shared.generated.resources.ic_star
 import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.shimmer
 import com.example.kmm.shared.presentation.entity.UiGame
+import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.presentation.entity.UiPlatform
+import com.example.kmm.shared.presentation.utils.ScreenType
+import com.example.kmm.shared.presentation.utils.rememberResponsiveColumns
 import com.example.kmm.shared.presentation.viewmodel.GamesListUiState
 import com.example.kmm.shared.presentation.viewmodel.GamesListViewModel
-import com.example.kmm.shared.utils.ScreenType
-import com.example.kmm.shared.utils.rememberResponsiveColumns
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
+private const val ITEMS_BEFORE_LOAD_MORE = 3
+private const val SKELETON_ITEMS_COUNT = 6
+
 @Composable
 fun GamesListScreen(
     onGameClick: (Int) -> Unit,
@@ -78,13 +87,33 @@ fun GamesListScreen(
             .collect { layoutInfo ->
                 val totalItems = layoutInfo.totalItemsCount
                 val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-
-                if (lastVisibleItemIndex >= totalItems - 3 && totalItems > 0) {
+                if (lastVisibleItemIndex >= totalItems - ITEMS_BEFORE_LOAD_MORE && totalItems > 0) {
                     viewModel.loadMoreGames()
                 }
             }
     }
+    GameListContent(
+        onGameClick = onGameClick,
+        onSettingsClick = onSettingsClick,
+        uiState = uiState,
+        listState = listState,
+        columns = columns,
+        onRefresh = { viewModel.refreshGames() },
+        onRetryLoadGames = { viewModel.retryLoadGames() },
+    )
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GameListContent(
+    onGameClick: (Int) -> Unit,
+    onSettingsClick: () -> Unit,
+    uiState: GamesListUiState,
+    listState: LazyGridState,
+    columns: Int,
+    onRefresh: () -> Unit,
+    onRetryLoadGames: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -107,7 +136,7 @@ fun GamesListScreen(
     ) { paddingValues ->
         PullToRefreshBox(
             isRefreshing = (uiState as? GamesListUiState.Loading)?.isRefreshActive ?: false,
-            onRefresh = { viewModel.refreshGames() },
+            onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
             Column(
@@ -123,7 +152,7 @@ fun GamesListScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             state = listState
                         ) {
-                            items(6) { game ->
+                            items(SKELETON_ITEMS_COUNT) { game ->
                                 GameCardSkeleton()
                             }
                         }
@@ -132,7 +161,7 @@ fun GamesListScreen(
                     is GamesListUiState.Error -> {
                         ErrorMessage(
                             message = state.message,
-                            onRetry = { viewModel.retryLoadGames() }
+                            onRetry = onRetryLoadGames
                         )
                     }
 
@@ -149,37 +178,52 @@ fun GamesListScreen(
                                 )
                             }
                         }
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(columns),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            state = listState
-                        ) {
-                            items(state.games) { game ->
-                                GameCard(
-                                    game = game,
-                                    onClick = { onGameClick(game.id) }
-                                )
-                            }
-
-                            if (state.isLoadingMore) {
-                                item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(24.dp),
-                                            strokeWidth = 2.dp
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        ListItems(
+                            state = state,
+                            listState = listState,
+                            columns = columns,
+                            onGameClick = onGameClick
+                        )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ListItems(
+    state: GamesListUiState.Success,
+    listState: LazyGridState,
+    columns: Int,
+    onGameClick: (Int) -> Unit
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columns),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        state = listState
+    ) {
+        items(state.games) { game ->
+            GameCard(
+                game = game,
+                onClick = { onGameClick(game.id) }
+            )
+        }
+
+        if (state.isLoadingMore) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp
+                    )
                 }
             }
         }
@@ -208,11 +252,32 @@ fun GameCard(
                     .fillMaxWidth()
                     .height(200.dp)
             ) {
+                var isLoading by remember { mutableStateOf(true) }
+                var hasError by remember { mutableStateOf(false) }
+                
+                if (isLoading || hasError) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                color = if (hasError) {
+                                    MaterialTheme.colorScheme.errorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                                shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                            )
+                    )
+                }
+                
                 AsyncImage(
                     model = game.backgroundImage,
                     contentDescription = game.name,
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
+                    onLoading = { isLoading = true },
+                    onSuccess = { isLoading = false; hasError = false },
+                    onError = { isLoading = false; hasError = true }
                 )
             }
 
@@ -370,5 +435,109 @@ fun GameCardSkeleton() {
                 )
             }
         }
+    }
+}
+
+@Preview
+@Composable
+fun GameListContentPreview() {
+    MaterialTheme {
+        GameListContent(
+            onGameClick = { },
+            onSettingsClick = { },
+            uiState = GamesListUiState.Success(
+                games = listOf(
+                    UiGame(
+                        id = 1,
+                        name = "The Witcher 3: Wild Hunt",
+                        released = "2015-05-19",
+                        backgroundImage = "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg",
+                        rating = 4.7,
+                        ratingTop = 5,
+                        ratingsCount = 12345,
+                        genres = listOf(
+                            UiGenre(
+                                1,
+                                "RPG",
+                                "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                            ),
+                            UiGenre(
+                                2,
+                                "Action",
+                                "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                            )
+                        ),
+                        platforms = listOf(
+                            UiPlatform(1, "PC"),
+                            UiPlatform(2, "PlayStation 4")
+                        ),
+                        description = "The Witcher 3: Wild Hunt is a story-driven, next-generation open world role-playing game."
+                    ),
+                    UiGame(
+                        id = 2,
+                        name = "Cyberpunk 2077",
+                        released = "2020-12-10",
+                        backgroundImage = "https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg",
+                        rating = 4.2,
+                        ratingTop = 5,
+                        ratingsCount = 9876,
+                        genres = listOf(
+                            UiGenre(
+                                3,
+                                "RPG",
+                                "https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg"
+                            ),
+                            UiGenre(
+                                4,
+                                "Sci-Fi",
+                                "https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg"
+                            )
+                        ),
+                        platforms = listOf(
+                            UiPlatform(1, "PC"),
+                            UiPlatform(2, "PlayStation 4"),
+                            UiPlatform(3, "Xbox One")
+                        ),
+                        description = "Cyberpunk 2077 is an open-world, action-adventure story set in Night City."
+                    ),
+                    UiGame(
+                        id = 3,
+                        name = "Elden Ring",
+                        released = "2022-02-25",
+                        backgroundImage = "https://media.rawg.io/media/games/5ec/5ecac5cb026ec26a56efcc546364e348.jpg",
+                        rating = 4.8,
+                        ratingTop = 5,
+                        ratingsCount = 15678,
+                        genres = listOf(
+                            UiGenre(
+                                5,
+                                "RPG",
+                                "https://media.rawg.io/media/games/5ec/5ecac5cb026ec26a56efcc546364e348.jpg"
+                            ),
+                            UiGenre(
+                                6,
+                                "Souls-like",
+                                "https://media.rawg.io/media/games/5ec/5ecac5cb026ec26a56efcc546364e348.jpg"
+                            )
+                        ),
+                        platforms = listOf(
+                            UiPlatform(1, "PC"),
+                            UiPlatform(2, "PlayStation 4"),
+                            UiPlatform(3, "Xbox One"),
+                            UiPlatform(4, "PlayStation 5"),
+                            UiPlatform(5, "Xbox Series X")
+                        ),
+                        description = "Elden Ring is a fantasy action-RPG adventure set within a world created by Hidetaka Miyazaki."
+                    )
+                ),
+                isLoadingMore = false,
+                hasMorePages = true,
+                currentPage = 1
+            ),
+            listState = rememberLazyGridState(),
+            columns = 2,
+            onRefresh = { },
+            onRetryLoadGames = { }
+        )
     }
 }

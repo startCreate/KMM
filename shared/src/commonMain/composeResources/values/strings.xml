@@ -2,6 +2,7 @@
 <resources>
     <!-- Splash Screen   -->
     <string name="splash_title">RAWG</string>
+
     <!-- Onboarding Screen -->
     <string name="onboarding_title">Choose Your Genres</string>
     <string name="onboarding_subtitle">Select the game genres you're interested in to get personalized recommendations</string>
@@ -52,7 +53,10 @@
     <!-- Error Message -->
     <string name="error_something_wrong">Something went wrong</string>
     <string name="error_try_again">Try Again</string>
-    
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_unknown">An unexpected error occurred.</string>
+    <string name="empty_list">Check internet connection and try again</string>
+
     <!-- Common -->
     <string name="common_loading">Loading...</string>
     <string name="common_error">Error occurred</string>

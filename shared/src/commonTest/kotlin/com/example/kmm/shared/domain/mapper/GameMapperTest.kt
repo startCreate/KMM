@@ -1,9 +1,9 @@
 package com.example.kmm.shared.domain.mapper
 
-import com.example.kmm.shared.domain.entity.Game
-import com.example.kmm.shared.domain.entity.Genre
-import com.example.kmm.shared.domain.entity.Platform
-import com.example.kmm.shared.domain.entity.PlatformWrapper
+import com.example.kmm.shared.data.api.models.Game
+import com.example.kmm.shared.data.api.models.Genre
+import com.example.kmm.shared.data.api.models.Platform
+import com.example.kmm.shared.data.api.models.PlatformWrapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

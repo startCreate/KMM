@@ -1,32 +1,33 @@
-package com.example.kmm.shared.domain.usecase
+package com.example.kmm.shared.data.repository
 
 import com.example.kmm.shared.data.local.AppPreferencesManager
+import com.example.kmm.shared.domain.repository.AppPreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 
-class AppPreferencesUseCase(
+class AppPreferencesRepositoryImpl(
     private val preferencesManager: AppPreferencesManager
-) {
+) : AppPreferencesRepository {
 
-    val selectedGenres: Flow<List<Int>> = preferencesManager.selectedGenres
+    override val selectedGenres: Flow<List<Int>> = preferencesManager.selectedGenres
 
-    suspend fun setSelectedGenres(genreIds: List<Int>) {
+    override suspend fun setSelectedGenres(genreIds: List<Int>) {
         preferencesManager.setSelectedGenres(genreIds)
     }
 
-    val isOnboardingCompleted: Flow<Boolean> = preferencesManager.isOnboardingCompleted
+    override val isOnboardingCompleted: Flow<Boolean> = preferencesManager.isOnboardingCompleted
 
-    suspend fun completeOnboarding() {
+    override suspend fun completeOnboarding() {
         preferencesManager.setOnboardingCompleted(true)
     }
 
-    val isDarkTheme: Flow<Boolean> = preferencesManager.isDarkTheme
+    override val isDarkTheme: Flow<Boolean> = preferencesManager.isDarkTheme
 
-    suspend fun setDarkTheme(isDark: Boolean) {
+    override suspend fun setDarkTheme(isDark: Boolean) {
         preferencesManager.setDarkTheme(isDark)
     }
 
-    suspend fun toggleGenre(genreId: Int) {
+    override suspend fun toggleGenre(genreId: Int) {
         val currentGenres = preferencesManager.selectedGenres.firstOrNull() ?: emptyList()
         val updatedGenres = if (currentGenres.contains(genreId)) {
             currentGenres - genreId

@@ -101,6 +101,9 @@ kotlin {
                 // SQLDelight Android driver
                 implementation("app.cash.sqldelight:android-driver:2.1.0")
                 
+                // UI Tooling for preview support
+                implementation(compose.uiTooling)
+                
                 // Firebase for Android
                 implementation(project.dependencies.platform("com.google.firebase:firebase-bom:33.7.0"))
                 implementation("com.google.firebase:firebase-crashlytics-ktx")

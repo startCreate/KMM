@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -21,17 +22,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kmm.shared.generated.resources.Res
 import com.example.kmm.shared.generated.resources.splash_title
-import kotlinx.coroutines.delay
+import com.example.kmm.shared.presentation.viewmodel.SplashUiState
+import com.example.kmm.shared.presentation.viewmodel.SplashViewModel
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
 fun SplashScreen(
-    onSplashFinished: () -> Unit,
-    modifier: Modifier = Modifier
+    onSplashFinished: (isOnboardingCompleted: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel : SplashViewModel = koinInject()
 ) {
+    val uiState = viewModel.uiState.collectAsState()
+
     LaunchedEffect(Unit) {
-        delay(2000)
-        onSplashFinished()
+        viewModel.initialLoad()
+    }
+
+    LaunchedEffect(uiState.value) {
+        if (uiState.value is SplashUiState.Success) {
+            val isOnboardingCompleted = (uiState.value as SplashUiState.Success).isOnboardingCompleted
+            onSplashFinished(isOnboardingCompleted)
+        }
     }
 
     Box(

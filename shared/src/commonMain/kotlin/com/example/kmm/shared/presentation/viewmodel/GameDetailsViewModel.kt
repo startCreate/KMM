@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 sealed class GameDetailsUiState {
     object Loading : GameDetailsUiState()
     data class Success(val game: UiGame) : GameDetailsUiState()
-    data class Error(val message: String) : GameDetailsUiState()
+    data class Error(val message: String?) : GameDetailsUiState()
 }
 
 class GameDetailsViewModel(
@@ -32,7 +32,7 @@ class GameDetailsViewModel(
                     _uiState.value = GameDetailsUiState.Success(game)
                 },
                 onFailure = { exception ->
-                    _uiState.value = GameDetailsUiState.Error(exception.message ?: "Unknown error")
+                    _uiState.value = GameDetailsUiState.Error(exception.message)
                 }
             )
         }

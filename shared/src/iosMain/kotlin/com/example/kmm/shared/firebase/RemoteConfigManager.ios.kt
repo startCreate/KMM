@@ -13,10 +13,6 @@ actual class RemoteConfigManager {
         return defaultValue
     }
     
-    actual fun getBooleanAsFlow(key: String, defaultValue: Boolean): Flow<Boolean> = flow {
-        emit(getBoolean(key, defaultValue))
-    }
-    
     actual fun setDefaults(defaults: Map<String, Any>) {
         println("Setting defaults: $defaults")
     }

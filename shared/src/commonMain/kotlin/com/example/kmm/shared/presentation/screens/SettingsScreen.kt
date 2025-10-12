@@ -44,73 +44,82 @@ import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.GenreSelectionGrid
 import com.example.kmm.shared.presentation.components.GenreSelectionGridSkeleton
 import com.example.kmm.shared.presentation.components.ThemeToggleSection
+import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.presentation.utils.ScreenType
+import com.example.kmm.shared.presentation.utils.rememberResponsiveColumns
 import com.example.kmm.shared.presentation.viewmodel.SettingsUiState
 import com.example.kmm.shared.presentation.viewmodel.SettingsViewModel
-import com.example.kmm.shared.utils.ScreenType
-import com.example.kmm.shared.utils.rememberResponsiveColumns
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBackClick: () -> Unit,
-    viewModel: SettingsViewModel = koinInject()
+    onBackClick: () -> Unit, viewModel: SettingsViewModel = koinInject()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val selectedGenres by viewModel.selectedGenres.collectAsState(emptyList())
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState(false)
 
     val columns = rememberResponsiveColumns(ScreenType.Settings)
 
     LaunchedEffect(Unit) {
         viewModel.loadGenres()
     }
+    SettingsContent(
+        onBackClick = onBackClick,
+        uiState = uiState,
+        columns = columns,
+        toggleTheme = viewModel::toggleTheme,
+        onRetry = { viewModel.retryLoadGenres() },
+        onGenreSelected = viewModel::toggleGenre
+    )
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsContent(
+    onBackClick: () -> Unit,
+    uiState: SettingsUiState,
+    columns: Int,
+    toggleTheme: (Boolean) -> Unit,
+    onRetry: () -> Unit,
+    onGenreSelected: (Int) -> Unit,
+) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(Res.string.settings_title),
-                        fontWeight = FontWeight.Bold
+            TopAppBar(title = {
+                Text(
+                    text = stringResource(Res.string.settings_title), fontWeight = FontWeight.Bold
+                )
+            }, navigationIcon = {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.ic_arrow_back),
+                        contentDescription = stringResource(Res.string.common_back)
                     )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.ic_arrow_back),
-                            contentDescription = stringResource(Res.string.common_back)
-                        )
-                    }
                 }
-            )
-        }
-    ) { paddingValues ->
+            })
+        }) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
+            modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                 contentPadding = PaddingValues(bottom = 90.dp)
             ) {
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
                     ThemeToggleSection(
-                        isDarkTheme = isDarkTheme,
-                        onThemeToggle = viewModel::toggleTheme
+                        isDarkTheme = when (uiState) {
+                            is SettingsUiState.Success -> uiState.isDarkTheme
+                            else -> false
+                        },
+                        onThemeToggle = toggleTheme
                     )
                 }
                 item {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp, bottom = 16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
                     ) {
                         Text(
                             text = stringResource(Res.string.settings_manage_genres),
@@ -137,8 +146,7 @@ fun SettingsScreen(
                     is SettingsUiState.Error -> {
                         item {
                             ErrorMessage(
-                                message = state.message,
-                                onRetry = { viewModel.retryLoadGenres() }
+                                message = state.message, onRetry = onRetry
                             )
                         }
                     }
@@ -147,8 +155,8 @@ fun SettingsScreen(
                         item {
                             GenreSelectionGrid(
                                 genres = state.genres,
-                                selectedGenres = selectedGenres,
-                                onGenreSelected = viewModel::toggleGenre,
+                                selectedGenres = state.selectedGenres,
+                                onGenreSelected = onGenreSelected,
                                 columns = columns
                             )
                         }
@@ -158,45 +166,34 @@ fun SettingsScreen(
 
             if (uiState is SettingsUiState.Success) {
                 Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(100.dp)
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(100.dp)
                 ) {
                     Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Transparent,
-                                        MaterialTheme.colorScheme.background
-                                    )
+                        modifier = Modifier.matchParentSize().background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent, MaterialTheme.colorScheme.background
                                 )
                             )
+                        )
                     )
 
                     Button(
                         onClick = {
                             onBackClick()
                         },
-                        enabled = selectedGenres.isNotEmpty(),
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(horizontal = 24.dp, vertical = 16.dp)
-                            .height(56.dp)
-                            .then(
-                                if (selectedGenres.isEmpty()) Modifier.border(
+                        enabled = uiState.selectedGenres.isNotEmpty(),
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                            .padding(horizontal = 24.dp, vertical = 16.dp).height(56.dp).then(
+                                if (uiState.selectedGenres.isEmpty()) Modifier.border(
                                     width = 1.dp,
                                     color = Color.LightGray,
                                     shape = RoundedCornerShape(50)
                                 ) else Modifier
-                            )
-                            .fillMaxWidth(),
+                            ).fillMaxWidth(),
                         shape = RoundedCornerShape(50),
                         elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 8.dp,
-                            pressedElevation = 12.dp
+                            defaultElevation = 8.dp, pressedElevation = 12.dp
                         ),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -206,19 +203,97 @@ fun SettingsScreen(
                         )
                     ) {
                         Text(
-                            text = if (selectedGenres.isEmpty()) {
+                            text = if (uiState.selectedGenres.isEmpty()) {
                                 stringResource(Res.string.settings_select_genres)
                             } else {
                                 stringResource(
                                     Res.string.settings_save_changes
                                 )
-                            },
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Medium
+                            }, fontSize = 18.sp, fontWeight = FontWeight.Medium
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+fun SettingsContentPreview() {
+    MaterialTheme {
+        SettingsContent(
+            onBackClick = { },
+            uiState = SettingsUiState.Success(
+                genres = listOf(
+                    UiGenre(
+                        1,
+                        "Action",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        2,
+                        "Adventure",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        3,
+                        "RPG",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        4,
+                        "Strategy",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        5,
+                        "Simulation",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        6,
+                        "Sports",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        7,
+                        "Racing",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        8,
+                        "Fighting",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        9,
+                        "Puzzle",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        10,
+                        "Arcade",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        11,
+                        "Platformer",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        12,
+                        "Shooter",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    )
+                ),
+                selectedGenres = listOf(1, 3, 5, 7), // Some genres selected
+                isDarkTheme = false
+            ),
+            columns = 3, // Settings screen uses 3 columns
+            toggleTheme = { },
+            onRetry = { },
+            onGenreSelected = { }
+        )
     }
 }

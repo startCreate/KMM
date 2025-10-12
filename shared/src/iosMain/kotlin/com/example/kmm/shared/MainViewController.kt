@@ -1,6 +1,7 @@
 package com.example.kmm.shared
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.example.kmm.shared.di.iosAppModule
 import org.koin.core.context.startKoin
 
 fun MainViewController() = ComposeUIViewController {
@@ -8,8 +9,7 @@ fun MainViewController() = ComposeUIViewController {
         startKoin {
             modules(iosAppModule)
         }
-    } catch (e: Exception) {
-        // Koin already started, ignore
+    } catch (_: Exception) {
     }
 
     iOSApp()

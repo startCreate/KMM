@@ -14,10 +14,11 @@ actual fun ConfigureStatusBar(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as androidx.activity.ComponentActivity).window
-            val insetsController = WindowCompat.getInsetsController(window, view)
-            window.statusBarColor = colorScheme.surface.toArgb()
-            insetsController.isAppearanceLightStatusBars = !darkTheme
+            (view.context as? androidx.activity.ComponentActivity)?.window?.let { window ->
+                val insetsController = WindowCompat.getInsetsController(window, view)
+                window.statusBarColor = colorScheme.surface.toArgb()
+                insetsController.isAppearanceLightStatusBars = !darkTheme
+            }
         }
     }
 }

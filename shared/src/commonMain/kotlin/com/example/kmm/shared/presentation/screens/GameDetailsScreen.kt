@@ -43,10 +43,13 @@ import com.example.kmm.shared.generated.resources.ic_arrow_back
 import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.LoadingIndicator
 import com.example.kmm.shared.presentation.entity.UiGame
+import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.presentation.entity.UiPlatform
 import com.example.kmm.shared.presentation.viewmodel.GameDetailsUiState
 import com.example.kmm.shared.presentation.viewmodel.GameDetailsViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -221,6 +224,48 @@ fun GameDetailsContent(
             text = game.description,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Justify
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewScreen() {
+    MaterialTheme {
+        GameDetailsContent(
+            game = UiGame(
+                id = 1,
+                name = "The Witcher 3: Wild Hunt",
+                released = "2015-05-19",
+                backgroundImage = "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg",
+                rating = 4.7,
+                ratingTop = 5,
+                ratingsCount = 12345,
+                genres = listOf(
+                    UiGenre(
+                        1,
+                        "RPG",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        2,
+                        "Action",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    ),
+                    UiGenre(
+                        3,
+                        "Adventure",
+                        "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
+                    )
+                ),
+                platforms = listOf(
+                    UiPlatform(1, "PC"),
+                    UiPlatform(2, "PlayStation 4"),
+                    UiPlatform(3, "Xbox One"),
+                    UiPlatform(4, "Nintendo Switch")
+                ),
+                description = "The Witcher 3: Wild Hunt is a story-driven, next-generation open world role-playing game set in a fantasy universe full of meaningful choices and impactful consequences."
+            )
         )
     }
 }

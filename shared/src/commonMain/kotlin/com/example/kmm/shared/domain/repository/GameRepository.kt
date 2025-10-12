@@ -1,7 +1,7 @@
 package com.example.kmm.shared.domain.repository
 
-import com.example.kmm.shared.domain.entity.Game
-import com.example.kmm.shared.domain.entity.Genre
+import com.example.kmm.shared.data.api.models.Game
+import com.example.kmm.shared.data.api.models.Genre
 import kotlinx.coroutines.flow.Flow
 
 interface GameRepository {
