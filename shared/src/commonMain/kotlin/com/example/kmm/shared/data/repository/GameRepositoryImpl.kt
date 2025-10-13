@@ -60,7 +60,7 @@ class GameRepositoryImpl(
                 val localGames = fetchGamesFromDatabase(genreIds)
                 if (localGames.isEmpty()) {
                     crashlytics.logException(e)
-                    throw ApiError.UnknownError("No data available: ${e.message}")
+                    throw e
                 }
             } else {
                 crashlytics.logException(e)
@@ -68,31 +68,24 @@ class GameRepositoryImpl(
         }
     }
         .catch { e ->
-            {
-                crashlytics.logException(e)
-                throw ApiError.UnknownError("Failed to get games: ${e.message}")
-            }
+            crashlytics.logException(e)
+            throw e
         }
         .flowOn(Dispatchers.IO)
 
     override fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
-        val localGames = fetchGamesFromDatabase(genreIds)
         try {
             val apiGames = fetchGamesFromApi(genreIds, page)
             saveGamesToDatabase(apiGames)
             emit(apiGames)
         } catch (e: Exception) {
-            if (localGames.isEmpty()) {
-                crashlytics.logException(e)
-                throw ApiError.UnknownError("No data available: ${e.message}")
-            }
+            crashlytics.logException(e)
+            throw e
         }
     }
         .catch { e ->
-            {
-                crashlytics.logException(e)
-                throw ApiError.UnknownError("Failed to get games: ${e.message}")
-            }
+            crashlytics.logException(e)
+            throw e
         }
         .flowOn(Dispatchers.IO)
 
@@ -107,10 +100,8 @@ class GameRepositoryImpl(
         }
     }
         .catch { e ->
-            {
                 crashlytics.logException(e)
                 throw ApiError.UnknownError("Failed to get game details: ${e.message}")
-            }
         }
         .flowOn(Dispatchers.IO)
 

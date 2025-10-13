@@ -135,7 +135,7 @@ fun GameListContent(
         }
     ) { paddingValues ->
         PullToRefreshBox(
-            isRefreshing = (uiState as? GamesListUiState.Loading)?.isRefreshActive ?: false,
+            isRefreshing = uiState.isRefreshActive,
             onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
@@ -143,47 +143,40 @@ fun GameListContent(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                when (val state = uiState) {
-                    is GamesListUiState.Loading -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(columns),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            items(SKELETON_ITEMS_COUNT) { game ->
-                                GameCardSkeleton()
-                            }
+                if (uiState.isLoading) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(columns),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        items(SKELETON_ITEMS_COUNT) { game ->
+                            GameCardSkeleton()
                         }
                     }
-
-                    is GamesListUiState.Error -> {
-                        ErrorMessage(
-                            message = state.message,
-                            onRetry = onRetryLoadGames
+                } else if (!uiState.errorMessage.isNullOrBlank()) {
+                    ErrorMessage(
+                        onRetry = onRetryLoadGames,
+                        message = uiState.errorMessage
+                    )
+                } else if (uiState.games.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.games_no_games),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-
-                    is GamesListUiState.Success -> {
-                        if (state.games.isEmpty()) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.games_no_games),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        ListItems(
-                            state = state,
-                            listState = listState,
-                            columns = columns,
-                            onGameClick = onGameClick
-                        )
-                    }
+                } else {
+                    ListItems(
+                        state = uiState,
+                        listState = listState,
+                        columns = columns,
+                        onGameClick = onGameClick
+                    )
                 }
             }
         }
@@ -192,7 +185,7 @@ fun GameListContent(
 
 @Composable
 fun ListItems(
-    state: GamesListUiState.Success,
+    state: GamesListUiState,
     listState: LazyGridState,
     columns: Int,
     onGameClick: (Int) -> Unit
@@ -447,7 +440,7 @@ fun GameListContentPreview() {
         GameListContent(
             onGameClick = { },
             onSettingsClick = { },
-            uiState = GamesListUiState.Success(
+            uiState = GamesListUiState(
                 games = listOf(
                     UiGame(
                         id = 1,

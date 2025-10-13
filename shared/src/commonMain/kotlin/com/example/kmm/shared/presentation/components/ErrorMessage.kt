@@ -16,7 +16,7 @@ import com.example.kmm.shared.generated.resources.error_try_again
 
 @Composable
 fun ErrorMessage(
-    message: String,
+    message: String?,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -36,7 +36,7 @@ fun ErrorMessage(
         Spacer(modifier = Modifier.height(8.dp))
         
         Text(
-            text = message,
+            text = message.orEmpty(),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant
