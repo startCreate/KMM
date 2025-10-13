@@ -79,7 +79,7 @@ val sharedModule = module {
             get<SetOnboardingCompletedUseCase>()
         )
     }
-    viewModel {
+    single {
         GamesListViewModel(
             get<GetGamesByGenresUseCase>(),
             get<RefreshGamesByGenresUseCase>(),

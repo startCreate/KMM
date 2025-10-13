@@ -150,7 +150,6 @@ fun GameListContent(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            state = listState
                         ) {
                             items(SKELETON_ITEMS_COUNT) { game ->
                                 GameCardSkeleton()
@@ -205,7 +204,10 @@ fun ListItems(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         state = listState
     ) {
-        items(state.games) { game ->
+        items(
+            items = state.games,
+            key = { game -> game.id }
+        ) { game ->
             GameCard(
                 game = game,
                 onClick = { onGameClick(game.id) }
@@ -254,7 +256,7 @@ fun GameCard(
             ) {
                 var isLoading by remember { mutableStateOf(true) }
                 var hasError by remember { mutableStateOf(false) }
-                
+
                 if (isLoading || hasError) {
                     Box(
                         modifier = Modifier
@@ -269,7 +271,7 @@ fun GameCard(
                             )
                     )
                 }
-                
+
                 AsyncImage(
                     model = game.backgroundImage,
                     contentDescription = game.name,
