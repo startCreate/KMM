@@ -3,9 +3,9 @@ package com.example.kmm.shared.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kmm.shared.data.api.ApiConfig.PAGE_SIZE
-import com.example.kmm.shared.domain.usecase.GetSelectedGenresUseCase
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresParams
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresUseCase
+import com.example.kmm.shared.domain.usecase.GetSelectedGenresUseCase
 import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresParams
 import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresUseCase
 import com.example.kmm.shared.presentation.entity.UiGame
@@ -16,17 +16,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-sealed class GamesListUiState {
-    data class Loading(val isRefreshActive: Boolean = false) : GamesListUiState()
-    data class Success(
-        val games: List<UiGame>,
-        val isLoadingMore: Boolean = false,
-        val hasMorePages: Boolean = true,
-        val currentPage: Int = 1
-    ) : GamesListUiState()
-
-    data class Error(val message: String?) : GamesListUiState()
-}
+data class GamesListUiState(
+    val isLoading: Boolean = true,
+    val games: List<UiGame> = emptyList(),
+    val isLoadingMore: Boolean = false,
+    val hasMorePages: Boolean = true,
+    val currentPage: Int = 1,
+    val isRefreshActive: Boolean = false,
+    val errorMessage: String? = null
+)
 
 class GamesListViewModel(
     private val getGamesByGenresUseCase: GetGamesByGenresUseCase,
@@ -34,7 +32,7 @@ class GamesListViewModel(
     private val getSelectedGenresUseCase: GetSelectedGenresUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<GamesListUiState>(GamesListUiState.Loading())
+    private val _uiState = MutableStateFlow<GamesListUiState>(GamesListUiState())
     val uiState: StateFlow<GamesListUiState> = _uiState.asStateFlow()
 
     private var currentPage = 1
@@ -54,19 +52,33 @@ class GamesListViewModel(
 
         viewModelScope.launch {
             isLoadingInitial = true
-            _uiState.value = GamesListUiState.Loading()
+            _uiState.update { currentState ->
+                currentState.copy(
+                    isLoading = true,
+                )
+            }
             currentPage = 1
             val params = GetGamesByGenresParams(genres, page = currentPage)
             getGamesByGenresUseCase.invoke(params).collect { result ->
                 result.fold(
                     onSuccess = { games ->
-                        _uiState.value = GamesListUiState.Success(
-                            games = games,
-                            hasMorePages = games.size >= PAGE_SIZE
-                        )
+                        _uiState.update { currentPage ->
+                            currentPage.copy(
+                                isLoading = false,
+                                games = games,
+                                isRefreshActive = false,
+                                errorMessage = null,
+                                hasMorePages = games.size >= PAGE_SIZE
+                            )
+                        }
                     },
                     onFailure = { error ->
-                        _uiState.value = GamesListUiState.Error(error.message)
+                        _uiState.update { currentState ->
+                            currentState.copy(
+                                isLoading = false,
+                                errorMessage = error.message,
+                            )
+                        }
                     }
                 )
             }
@@ -76,13 +88,13 @@ class GamesListViewModel(
 
     fun loadMoreGames() {
         val currentState = _uiState.value
-        if (isLoadingMore || currentState !is GamesListUiState.Success || !currentState.hasMorePages) return
+        if (isLoadingMore || currentState.games.isEmpty() || !currentState.hasMorePages) return
 
         isLoadingMore = true
         currentPage++
 
         _uiState.update { state ->
-            if (state is GamesListUiState.Success) {
+            if (state.games.isNotEmpty()) {
                 state.copy(isLoadingMore = true)
             } else state
         }
@@ -95,7 +107,7 @@ class GamesListViewModel(
                     result.fold(
                         onSuccess = { games ->
                             _uiState.update { state ->
-                                if (state is GamesListUiState.Success) {
+                                if (state.games.isNotEmpty()) {
                                     state.copy(
                                         games = state.games + games,
                                         isLoadingMore = false,
@@ -106,9 +118,9 @@ class GamesListViewModel(
                         },
                         onFailure = { error ->
                             _uiState.update { state ->
-                                if (state is GamesListUiState.Success) {
+                                if (state.games.isNotEmpty()) {
                                     state.copy(isLoadingMore = false)
-                                } else GamesListUiState.Error(error.message)
+                                } else state.copy(errorMessage = error.message, isLoading = false)
                             }
                         }
                     )
@@ -123,30 +135,35 @@ class GamesListViewModel(
         viewModelScope.launch {
             val genres = getSelectedGenresUseCase.invoke().first()
             currentPage = 1
-            _uiState.value = GamesListUiState.Loading(isRefreshActive = true)
+            _uiState.update { currentState ->
+                currentState.copy(isRefreshActive = true)
+            }
             val params = RefreshGamesByGenresParams(genres, page = 1)
             val result = refreshGamesByGenresUseCase.invoke(params)
             result.fold(
                 onSuccess = { games ->
-                    _uiState.value = GamesListUiState.Success(
-                        games = games,
-                        hasMorePages = games.size >= PAGE_SIZE
-                    )
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            isLoading = false,
+                            games = games,
+                            isRefreshActive = false,
+                            hasMorePages = games.size >= PAGE_SIZE
+                        )
+                    }
                 },
                 onFailure = { exception ->
-                    _uiState.value = GamesListUiState.Error(exception.message)
+                    _uiState.update { currentState ->
+                        currentState.copy(isRefreshActive = false, errorMessage = exception.message)
+                    }
                 }
             )
         }
     }
 
     fun retryLoadGames() {
-        val currentState = _uiState.value
-        if (currentState is GamesListUiState.Error) {
-            viewModelScope.launch {
-                val genres = getSelectedGenresUseCase.invoke().first()
-                loadGamesForGenres(genres)
-            }
+        viewModelScope.launch {
+            val genres = getSelectedGenresUseCase.invoke().first()
+            loadGamesForGenres(genres)
         }
     }
 }

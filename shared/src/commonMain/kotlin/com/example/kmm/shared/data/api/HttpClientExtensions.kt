@@ -24,23 +24,6 @@ fun Exception.mapExceptionToApiError(): ApiError {
             ApiError.SerializationError("Serialization error: ${message}")
         }
 
-        else -> {
-            val errorMessage = message ?: "Unknown error"
-            when {
-                errorMessage.contains("UnknownHostException", ignoreCase = true) ||
-                        errorMessage.contains("No internet connection", ignoreCase = true) -> {
-                    ApiError.NetworkError("Network error: No internet connection")
-                }
-
-                errorMessage.contains("ConnectException", ignoreCase = true) ||
-                        errorMessage.contains("Connection failed", ignoreCase = true) -> {
-                    ApiError.NetworkError("Network error: Connection failed")
-                }
-
-                else -> {
-                    ApiError.UnknownError("Unknown error: $errorMessage")
-                }
-            }
-        }
+        else -> ApiError.NetworkError("Network error: Connection failed")
     }
 }

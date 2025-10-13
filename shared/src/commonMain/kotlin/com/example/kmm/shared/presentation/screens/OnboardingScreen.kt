@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -39,8 +37,8 @@ import com.example.kmm.shared.generated.resources.onboarding_choose_genres
 import com.example.kmm.shared.generated.resources.onboarding_continue
 import com.example.kmm.shared.generated.resources.onboarding_subtitle
 import com.example.kmm.shared.generated.resources.onboarding_title
-import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.EmptyStateContent
+import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.GenreSelectionGrid
 import com.example.kmm.shared.presentation.components.GenreSelectionGridSkeleton
 import com.example.kmm.shared.presentation.entity.UiGenre
