@@ -6,7 +6,7 @@ import com.example.kmm.shared.domain.usecase.GetGenresUseCase
 import com.example.kmm.shared.domain.usecase.GetSelectedGenresUseCase
 import com.example.kmm.shared.domain.usecase.SetOnboardingCompletedUseCase
 import com.example.kmm.shared.domain.usecase.ToggleGenreUseCase
-import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.domain.entity.Genre
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 
 sealed class OnboardingUiState {
     object Loading : OnboardingUiState()
-    data class Success(val genres: List<UiGenre>) : OnboardingUiState()
+    data class Success(val genres: List<Genre>) : OnboardingUiState()
     data class Error(val message: String?) : OnboardingUiState()
 }
 

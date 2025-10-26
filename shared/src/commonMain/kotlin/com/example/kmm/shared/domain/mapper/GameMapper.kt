@@ -1,14 +1,14 @@
 package com.example.kmm.shared.domain.mapper
 
-import com.example.kmm.shared.data.api.models.Game
-import com.example.kmm.shared.data.api.models.Genre
-import com.example.kmm.shared.data.api.models.Platform
-import com.example.kmm.shared.presentation.entity.UiGame
-import com.example.kmm.shared.presentation.entity.UiGenre
-import com.example.kmm.shared.presentation.entity.UiPlatform
+import com.example.kmm.shared.domain.entity.GameDto
+import com.example.kmm.shared.domain.entity.GenreDto
+import com.example.kmm.shared.domain.entity.PlatformDto
+import com.example.kmm.shared.domain.entity.Game
+import com.example.kmm.shared.domain.entity.Genre
+import com.example.kmm.shared.domain.entity.Platform
 
-fun Game.toUiGame(): UiGame {
-    return UiGame(
+fun GameDto.toUiGame(): Game {
+    return Game(
         id = this.id,
         name = this.name.ifBlank { "" },
         released = this.released ?: "",
@@ -22,28 +22,28 @@ fun Game.toUiGame(): UiGame {
     )
 }
 
-fun Genre.toUiGenre(): UiGenre {
-    return UiGenre(
+fun GenreDto.toUiGenre(): Genre {
+    return Genre(
         id = this.id,
         name = this.name.ifBlank { "" },
         imageBackground = this.imageBackground.orEmpty()
     )
 }
 
-fun Platform.toUiPlatform(): UiPlatform {
-    return UiPlatform(
+fun PlatformDto.toUiPlatform(): Platform {
+    return Platform(
         id = this.id,
         name = this.name.ifBlank { "" }
     )
 }
 
-fun List<Game>.toUiGames(): List<UiGame> {
+fun List<GameDto>.toUiGames(): List<Game> {
     return this.map { game ->
         game.toUiGame()
     }
 }
 
-fun List<Genre>.toUiGenres(): List<UiGenre> {
+fun List<GenreDto>.toUiGenres(): List<Genre> {
     return this.map { genre ->
         genre.toUiGenre()
     }

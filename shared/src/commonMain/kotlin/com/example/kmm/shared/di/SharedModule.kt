@@ -30,6 +30,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val sharedModule = module {
@@ -79,13 +80,7 @@ val sharedModule = module {
             get<SetOnboardingCompletedUseCase>()
         )
     }
-    single {
-        GamesListViewModel(
-            get<GetGamesByGenresUseCase>(),
-            get<RefreshGamesByGenresUseCase>(),
-            get<GetSelectedGenresUseCase>()
-        )
-    }
+    viewModelOf(::GamesListViewModel)
     viewModel { GameDetailsViewModel(get<GetGameDetailsUseCase>()) }
     viewModel {
         SettingsViewModel(

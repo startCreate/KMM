@@ -33,11 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
-import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.domain.entity.Genre
 
 @Composable
 fun GenreSelectionGrid(
-    genres: List<UiGenre>,
+    genres: List<Genre>,
     selectedGenres: List<Int>,
     onGenreSelected: (Int) -> Unit,
     columns: Int = 2
@@ -69,7 +69,7 @@ fun GenreSelectionGrid(
 
 @Composable
 fun GenreCard(
-    genre: UiGenre,
+    genre: Genre,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier

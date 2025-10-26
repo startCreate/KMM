@@ -7,7 +7,7 @@ import com.example.kmm.shared.domain.usecase.GetSelectedGenresUseCase
 import com.example.kmm.shared.domain.usecase.GetThemeUseCase
 import com.example.kmm.shared.domain.usecase.SetThemeUseCase
 import com.example.kmm.shared.domain.usecase.ToggleGenreUseCase
-import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.domain.entity.Genre
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +19,7 @@ sealed class SettingsUiState {
     object Loading : SettingsUiState()
 
     data class Success(
-        val genres: List<UiGenre>,
+        val genres: List<Genre>,
         val selectedGenres: List<Int>,
         val isDarkTheme: Boolean
     ) : SettingsUiState()

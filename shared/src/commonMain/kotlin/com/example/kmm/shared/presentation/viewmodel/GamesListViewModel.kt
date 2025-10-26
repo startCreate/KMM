@@ -3,12 +3,12 @@ package com.example.kmm.shared.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kmm.shared.data.api.ApiConfig.PAGE_SIZE
+import com.example.kmm.shared.domain.entity.Game
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresParams
 import com.example.kmm.shared.domain.usecase.GetGamesByGenresUseCase
 import com.example.kmm.shared.domain.usecase.GetSelectedGenresUseCase
 import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresParams
 import com.example.kmm.shared.domain.usecase.RefreshGamesByGenresUseCase
-import com.example.kmm.shared.presentation.entity.UiGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,13 +18,19 @@ import kotlinx.coroutines.launch
 
 data class GamesListUiState(
     val isLoading: Boolean = true,
-    val games: List<UiGame> = emptyList(),
+    val games: List<Game> = emptyList(),
     val isLoadingMore: Boolean = false,
     val hasMorePages: Boolean = true,
     val currentPage: Int = 1,
     val isRefreshActive: Boolean = false,
     val errorMessage: String? = null
 )
+
+sealed class UserAction {
+    object Refresh : UserAction()
+    object LoadMore : UserAction()
+    object Retry : UserAction()
+}
 
 class GamesListViewModel(
     private val getGamesByGenresUseCase: GetGamesByGenresUseCase,
@@ -44,6 +50,14 @@ class GamesListViewModel(
             getSelectedGenresUseCase.invoke().collect { genres ->
                 loadGamesForGenres(genres)
             }
+        }
+    }
+
+    fun onUserAction(action: UserAction) {
+        when (action) {
+            is UserAction.Refresh -> refreshGames()
+            is UserAction.LoadMore -> loadMoreGames()
+            is UserAction.Retry -> retryLoadGames()
         }
     }
 
@@ -86,7 +100,7 @@ class GamesListViewModel(
         }
     }
 
-    fun loadMoreGames() {
+    private fun loadMoreGames() {
         val currentState = _uiState.value
         if (isLoadingMore || currentState.games.isEmpty() || !currentState.hasMorePages) return
 
@@ -131,7 +145,7 @@ class GamesListViewModel(
         }
     }
 
-    fun refreshGames() {
+    private fun refreshGames() {
         viewModelScope.launch {
             val genres = getSelectedGenresUseCase.invoke().first()
             currentPage = 1
@@ -160,7 +174,7 @@ class GamesListViewModel(
         }
     }
 
-    fun retryLoadGames() {
+    private fun retryLoadGames() {
         viewModelScope.launch {
             val genres = getSelectedGenresUseCase.invoke().first()
             loadGamesForGenres(genres)

@@ -44,7 +44,7 @@ import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.GenreSelectionGrid
 import com.example.kmm.shared.presentation.components.GenreSelectionGridSkeleton
 import com.example.kmm.shared.presentation.components.ThemeToggleSection
-import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.domain.entity.Genre
 import com.example.kmm.shared.presentation.utils.ScreenType
 import com.example.kmm.shared.presentation.utils.rememberResponsiveColumns
 import com.example.kmm.shared.presentation.viewmodel.SettingsUiState
@@ -226,62 +226,62 @@ fun SettingsContentPreview() {
             onBackClick = { },
             uiState = SettingsUiState.Success(
                 genres = listOf(
-                    UiGenre(
+                    Genre(
                         1,
                         "Action",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         2,
                         "Adventure",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         3,
                         "RPG",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         4,
                         "Strategy",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         5,
                         "Simulation",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         6,
                         "Sports",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         7,
                         "Racing",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         8,
                         "Fighting",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         9,
                         "Puzzle",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         10,
                         "Arcade",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         11,
                         "Platformer",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                     ),
-                    UiGenre(
+                    Genre(
                         12,
                         "Shooter",
                         "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"

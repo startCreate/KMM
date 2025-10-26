@@ -3,7 +3,7 @@ package com.example.kmm.shared.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kmm.shared.domain.usecase.GetGameDetailsUseCase
-import com.example.kmm.shared.presentation.entity.UiGame
+import com.example.kmm.shared.domain.entity.Game
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 sealed class GameDetailsUiState {
     object Loading : GameDetailsUiState()
-    data class Success(val game: UiGame) : GameDetailsUiState()
+    data class Success(val game: Game) : GameDetailsUiState()
     data class Error(val message: String?) : GameDetailsUiState()
 }
 

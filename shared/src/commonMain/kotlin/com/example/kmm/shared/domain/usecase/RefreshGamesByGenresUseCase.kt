@@ -3,14 +3,14 @@ package com.example.kmm.shared.domain.usecase
 import com.example.kmm.shared.domain.error.ErrorHandler
 import com.example.kmm.shared.domain.mapper.toUiGames
 import com.example.kmm.shared.domain.repository.GameRepository
-import com.example.kmm.shared.presentation.entity.UiGame
+import com.example.kmm.shared.domain.entity.Game
 import kotlinx.coroutines.flow.first
 
 class RefreshGamesByGenresUseCase(
     private val gameRepository: GameRepository
 ) {
 
-    suspend fun invoke(params: RefreshGamesByGenresParams): Result<List<UiGame>> {
+    suspend fun invoke(params: RefreshGamesByGenresParams): Result<List<Game>> {
         return if (params.genreIds.isEmpty()) {
             Result.success(emptyList())
         } else {

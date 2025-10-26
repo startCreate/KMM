@@ -1,10 +1,10 @@
-package com.example.kmm.shared.data.api.models
+package com.example.kmm.shared.domain.entity
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Game(
+data class GameDto(
     val id: Int,
     val name: String,
     val released: String?,
@@ -15,15 +15,15 @@ data class Game(
     val ratingTop: Int?,
     @SerialName("ratings_count")
     val ratingsCount: Int?,
-    val genres: List<Genre>,
-    val platforms: List<PlatformWrapper>?,
+    val genres: List<GenreDto>,
+    val platforms: List<PlatformWrapperDto>?,
     @SerialName("description_raw")
     val descriptionRaw: String? = null,
     val metacritic: Int?
 )
 
 @Serializable
-data class Genre(
+data class GenreDto(
     val id: Int,
     val name: String,
     @SerialName("image_background")
@@ -31,12 +31,12 @@ data class Genre(
 )
 
 @Serializable
-data class PlatformWrapper(
-    val platform: Platform
+data class PlatformWrapperDto(
+    val platform: PlatformDto
 )
 
 @Serializable
-data class Platform(
+data class PlatformDto(
     val id: Int,
     val name: String
 )
@@ -46,7 +46,7 @@ data class GameResponse(
     val count: Int,
     val next: String?,
     val previous: String?,
-    val results: List<Game>
+    val results: List<GameDto>
 )
 
 @Serializable
@@ -54,5 +54,5 @@ data class GenresResponse(
     val count: Int,
     val next: String?,
     val previous: String?,
-    val results: List<Genre>
+    val results: List<GenreDto>
 )

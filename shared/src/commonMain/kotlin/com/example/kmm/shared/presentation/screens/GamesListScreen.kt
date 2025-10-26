@@ -56,17 +56,18 @@ import com.example.kmm.shared.generated.resources.ic_settings
 import com.example.kmm.shared.generated.resources.ic_star
 import com.example.kmm.shared.presentation.components.ErrorMessage
 import com.example.kmm.shared.presentation.components.shimmer
-import com.example.kmm.shared.presentation.entity.UiGame
-import com.example.kmm.shared.presentation.entity.UiGenre
-import com.example.kmm.shared.presentation.entity.UiPlatform
+import com.example.kmm.shared.domain.entity.Game
+import com.example.kmm.shared.domain.entity.Genre
+import com.example.kmm.shared.domain.entity.Platform
 import com.example.kmm.shared.presentation.utils.ScreenType
 import com.example.kmm.shared.presentation.utils.rememberResponsiveColumns
 import com.example.kmm.shared.presentation.viewmodel.GamesListUiState
 import com.example.kmm.shared.presentation.viewmodel.GamesListViewModel
+import com.example.kmm.shared.presentation.viewmodel.UserAction
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val ITEMS_BEFORE_LOAD_MORE = 3
 private const val SKELETON_ITEMS_COUNT = 6
@@ -75,8 +76,8 @@ private const val SKELETON_ITEMS_COUNT = 6
 fun GamesListScreen(
     onGameClick: (Int) -> Unit,
     onSettingsClick: () -> Unit,
-    viewModel: GamesListViewModel = koinInject()
 ) {
+    val viewModel : GamesListViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsState()
     val listState = rememberLazyGridState()
 
@@ -88,7 +89,7 @@ fun GamesListScreen(
                 val totalItems = layoutInfo.totalItemsCount
                 val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
                 if (lastVisibleItemIndex >= totalItems - ITEMS_BEFORE_LOAD_MORE && totalItems > 0) {
-                    viewModel.loadMoreGames()
+                    viewModel.onUserAction(UserAction.LoadMore)
                 }
             }
     }
@@ -98,8 +99,8 @@ fun GamesListScreen(
         uiState = uiState,
         listState = listState,
         columns = columns,
-        onRefresh = { viewModel.refreshGames() },
-        onRetryLoadGames = { viewModel.retryLoadGames() },
+        onRefresh = { viewModel.onUserAction(UserAction.Refresh) },
+        onRetryLoadGames = { viewModel.onUserAction(UserAction.Retry) },
     )
 }
 
@@ -227,7 +228,7 @@ fun ListItems(
 
 @Composable
 fun GameCard(
-    game: UiGame,
+    game: Game,
     onClick: () -> Unit
 ) {
     Card(
@@ -442,7 +443,7 @@ fun GameListContentPreview() {
             onSettingsClick = { },
             uiState = GamesListUiState(
                 games = listOf(
-                    UiGame(
+                    Game(
                         id = 1,
                         name = "The Witcher 3: Wild Hunt",
                         released = "2015-05-19",
@@ -451,24 +452,24 @@ fun GameListContentPreview() {
                         ratingTop = 5,
                         ratingsCount = 12345,
                         genres = listOf(
-                            UiGenre(
+                            Genre(
                                 1,
                                 "RPG",
                                 "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                             ),
-                            UiGenre(
+                            Genre(
                                 2,
                                 "Action",
                                 "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b25babc.jpg"
                             )
                         ),
                         platforms = listOf(
-                            UiPlatform(1, "PC"),
-                            UiPlatform(2, "PlayStation 4")
+                            Platform(1, "PC"),
+                            Platform(2, "PlayStation 4")
                         ),
                         description = "The Witcher 3: Wild Hunt is a story-driven, next-generation open world role-playing game."
                     ),
-                    UiGame(
+                    Game(
                         id = 2,
                         name = "Cyberpunk 2077",
                         released = "2020-12-10",
@@ -477,25 +478,25 @@ fun GameListContentPreview() {
                         ratingTop = 5,
                         ratingsCount = 9876,
                         genres = listOf(
-                            UiGenre(
+                            Genre(
                                 3,
                                 "RPG",
                                 "https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg"
                             ),
-                            UiGenre(
+                            Genre(
                                 4,
                                 "Sci-Fi",
                                 "https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg"
                             )
                         ),
                         platforms = listOf(
-                            UiPlatform(1, "PC"),
-                            UiPlatform(2, "PlayStation 4"),
-                            UiPlatform(3, "Xbox One")
+                            Platform(1, "PC"),
+                            Platform(2, "PlayStation 4"),
+                            Platform(3, "Xbox One")
                         ),
                         description = "Cyberpunk 2077 is an open-world, action-adventure story set in Night City."
                     ),
-                    UiGame(
+                    Game(
                         id = 3,
                         name = "Elden Ring",
                         released = "2022-02-25",
@@ -504,23 +505,23 @@ fun GameListContentPreview() {
                         ratingTop = 5,
                         ratingsCount = 15678,
                         genres = listOf(
-                            UiGenre(
+                            Genre(
                                 5,
                                 "RPG",
                                 "https://media.rawg.io/media/games/5ec/5ecac5cb026ec26a56efcc546364e348.jpg"
                             ),
-                            UiGenre(
+                            Genre(
                                 6,
                                 "Souls-like",
                                 "https://media.rawg.io/media/games/5ec/5ecac5cb026ec26a56efcc546364e348.jpg"
                             )
                         ),
                         platforms = listOf(
-                            UiPlatform(1, "PC"),
-                            UiPlatform(2, "PlayStation 4"),
-                            UiPlatform(3, "Xbox One"),
-                            UiPlatform(4, "PlayStation 5"),
-                            UiPlatform(5, "Xbox Series X")
+                            Platform(1, "PC"),
+                            Platform(2, "PlayStation 4"),
+                            Platform(3, "Xbox One"),
+                            Platform(4, "PlayStation 5"),
+                            Platform(5, "Xbox Series X")
                         ),
                         description = "Elden Ring is a fantasy action-RPG adventure set within a world created by Hidetaka Miyazaki."
                     )

@@ -2,8 +2,8 @@ package com.example.kmm.shared.data.repository
 
 import com.example.kmm.shared.data.api.ApiError
 import com.example.kmm.shared.data.api.ApiService
-import com.example.kmm.shared.data.api.models.Game
-import com.example.kmm.shared.data.api.models.Genre
+import com.example.kmm.shared.domain.entity.GameDto
+import com.example.kmm.shared.domain.entity.GenreDto
 import com.example.kmm.shared.data.local.database.GamesDatabase
 import com.example.kmm.shared.domain.repository.GameRepository
 import com.example.kmm.shared.firebase.CrashlyticsManager
@@ -20,7 +20,7 @@ class GameRepositoryImpl(
     private val crashlytics: CrashlyticsManager
 ) : GameRepository {
 
-    override fun getGenres(): Flow<List<Genre>> = flow {
+    override fun getGenres(): Flow<List<GenreDto>> = flow {
         try {
             val apiGenres = fetchGenresFromApi()
             saveGenresToDatabase(apiGenres)
@@ -37,7 +37,7 @@ class GameRepositoryImpl(
         }
         .flowOn(Dispatchers.IO)
 
-    override fun getGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
+    override fun getGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<GameDto>> = flow {
         if (genreIds.isEmpty()) {
             emit(emptyList())
         } else
@@ -73,7 +73,7 @@ class GameRepositoryImpl(
         }
         .flowOn(Dispatchers.IO)
 
-    override fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
+    override fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<GameDto>> = flow {
         try {
             val apiGames = fetchGamesFromApi(genreIds, page)
             saveGamesToDatabase(apiGames)
@@ -89,7 +89,7 @@ class GameRepositoryImpl(
         }
         .flowOn(Dispatchers.IO)
 
-    override fun getGameDetails(gameId: Int): Flow<Game> = flow {
+    override fun getGameDetails(gameId: Int): Flow<GameDto> = flow {
         try {
             val apiGame = fetchGameDetailsFromApi(gameId)
             saveGameToDatabase(apiGame)
@@ -106,16 +106,16 @@ class GameRepositoryImpl(
         .flowOn(Dispatchers.IO)
 
 
-    private suspend fun fetchGenresFromApi(): List<Genre> {
+    private suspend fun fetchGenresFromApi(): List<GenreDto> {
         val apiResponse = apiService.getGenres()
         return apiResponse.results
     }
 
-    private fun fetchGenresFromDatabase(): List<Genre> {
+    private fun fetchGenresFromDatabase(): List<GenreDto> {
         return database.gamesQueries.selectAllGenres()
             .executeAsList()
             .map { genreEntity ->
-                Genre(
+                GenreDto(
                     id = genreEntity.id.toInt(),
                     name = genreEntity.name,
                     imageBackground = genreEntity.image_background
@@ -123,7 +123,7 @@ class GameRepositoryImpl(
             }
     }
 
-    private fun saveGenresToDatabase(genres: List<Genre>) {
+    private fun saveGenresToDatabase(genres: List<GenreDto>) {
         genres.forEach { genre ->
             database.gamesQueries.insertGenre(
                 id = genre.id.toLong(),
@@ -148,12 +148,12 @@ class GameRepositoryImpl(
         }
     }
 
-    private suspend fun fetchGamesFromApi(genreIds: List<Int>, page: Int): List<Game> {
+    private suspend fun fetchGamesFromApi(genreIds: List<Int>, page: Int): List<GameDto> {
         val apiResponse = apiService.getGamesByGenres(genreIds, page)
         return apiResponse.results
     }
 
-    private fun saveGamesToDatabase(games: List<Game>) {
+    private fun saveGamesToDatabase(games: List<GameDto>) {
         games.forEach { game ->
             database.gamesQueries.insertGame(
                 id = game.id.toLong(),
@@ -174,18 +174,18 @@ class GameRepositoryImpl(
         }
     }
 
-    private fun mapDatabaseGamesToDomain(databaseGames: List<com.example.kmm.shared.data.local.database.Game>): List<Game> {
+    private fun mapDatabaseGamesToDomain(databaseGames: List<com.example.kmm.shared.data.local.database.Game>): List<GameDto> {
         return databaseGames.map { gameEntity ->
             val genres = database.gamesQueries.selectGenresForGame(gameEntity.id)
                 .executeAsList()
                 .map { genreEntity ->
-                    Genre(
+                    GenreDto(
                         id = genreEntity.id.toInt(),
                         name = genreEntity.name,
                         imageBackground = genreEntity.image_background
                     )
                 }
-            Game(
+            GameDto(
                 id = gameEntity.id.toInt(),
                 name = gameEntity.name,
                 descriptionRaw = gameEntity.description,
@@ -201,11 +201,11 @@ class GameRepositoryImpl(
         }
     }
 
-    private suspend fun fetchGameDetailsFromApi(gameId: Int): Game {
+    private suspend fun fetchGameDetailsFromApi(gameId: Int): GameDto {
         return apiService.getGameDetails(gameId)
     }
 
-    private fun fetchGameDetailsFromDatabase(gameId: Int): Game {
+    private fun fetchGameDetailsFromDatabase(gameId: Int): GameDto {
         val localGame = database.gamesQueries.selectGameById(gameId.toLong())
             .executeAsOneOrNull()
             ?: throw ApiError.UnknownError("Game not found")
@@ -213,14 +213,14 @@ class GameRepositoryImpl(
         val genres = database.gamesQueries.selectGenresForGame(localGame.id)
             .executeAsList()
             .map { genreEntity ->
-                Genre(
+                GenreDto(
                     id = genreEntity.id.toInt(),
                     name = genreEntity.name,
                     imageBackground = genreEntity.image_background
                 )
             }
 
-        return Game(
+        return GameDto(
             id = localGame.id.toInt(),
             name = localGame.name,
             descriptionRaw = localGame.description,
@@ -235,7 +235,7 @@ class GameRepositoryImpl(
         )
     }
 
-    private fun saveGameToDatabase(game: Game) {
+    private fun saveGameToDatabase(game: GameDto) {
         database.gamesQueries.insertGame(
             id = game.id.toLong(),
             name = game.name,

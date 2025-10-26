@@ -1,6 +1,6 @@
-package com.example.kmm.shared.presentation.entity
+package com.example.kmm.shared.domain.entity
 
-data class UiGame(
+data class Game(
     val id: Int,
     val name: String,
     val released: String,
@@ -8,18 +8,18 @@ data class UiGame(
     val rating: Double,
     val ratingTop: Int,
     val ratingsCount: Int,
-    val genres: List<UiGenre>,
-    val platforms: List<UiPlatform>,
+    val genres: List<Genre>,
+    val platforms: List<Platform>,
     val description: String,
 )
 
-data class UiGenre(
+data class Genre(
     val id: Int,
     val name: String,
     val imageBackground: String
 )
 
-data class UiPlatform(
+data class Platform(
     val id: Int,
     val name: String
 )

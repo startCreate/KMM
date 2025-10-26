@@ -1,6 +1,6 @@
 package com.example.kmm.shared.domain.usecase
 
-import com.example.kmm.shared.presentation.entity.UiGenre
+import com.example.kmm.shared.domain.entity.Genre
 import com.example.kmm.shared.domain.error.ErrorHandler
 import com.example.kmm.shared.domain.mapper.toUiGenres
 import com.example.kmm.shared.domain.repository.GameRepository
@@ -10,7 +10,7 @@ class GetGenresUseCase(
     private val gameRepository: GameRepository
 ) {
     
-    suspend fun invoke(): Result<List<UiGenre>> {
+    suspend fun invoke(): Result<List<Genre>> {
         return try {
             val apiGenres = gameRepository.getGenres().first()
             val uiGenres = apiGenres.toUiGenres()

@@ -1,9 +1,9 @@
 package com.example.kmm.shared.data.repository
 
-import com.example.kmm.shared.data.api.models.Game
-import com.example.kmm.shared.data.api.models.Genre
-import com.example.kmm.shared.data.api.models.Platform
-import com.example.kmm.shared.data.api.models.PlatformWrapper
+import com.example.kmm.shared.domain.entity.GameDto
+import com.example.kmm.shared.domain.entity.GenreDto
+import com.example.kmm.shared.domain.entity.PlatformDto
+import com.example.kmm.shared.domain.entity.PlatformWrapperDto
 import com.example.kmm.shared.domain.repository.GameRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -14,13 +14,13 @@ import kotlinx.coroutines.flow.flow
 class FakeGameRepository : GameRepository {
 
     private val fakeGenres = listOf(
-        Genre(id = 1, name = "Action", imageBackground = "action.jpg"),
-        Genre(id = 2, name = "Adventure", imageBackground = "adventure.jpg"),
-        Genre(id = 3, name = "RPG", imageBackground = "rpg.jpg")
+        GenreDto(id = 1, name = "Action", imageBackground = "action.jpg"),
+        GenreDto(id = 2, name = "Adventure", imageBackground = "adventure.jpg"),
+        GenreDto(id = 3, name = "RPG", imageBackground = "rpg.jpg")
     )
 
     private val fakeGames = listOf(
-        Game(
+        GameDto(
             id = 1,
             name = "Game 1",
             backgroundImage = "game1.jpg",
@@ -30,10 +30,10 @@ class FakeGameRepository : GameRepository {
             ratingsCount = 100,
             metacritic = 85,
             genres = listOf(fakeGenres[0]),
-            platforms = listOf(PlatformWrapper(Platform(id = 1, name = "PC"))),
+            platforms = listOf(PlatformWrapperDto(PlatformDto(id = 1, name = "PC"))),
             descriptionRaw = "Description for Game 1"
         ),
-        Game(
+        GameDto(
             id = 2,
             name = "Game 2",
             backgroundImage = "game2.jpg",
@@ -43,7 +43,7 @@ class FakeGameRepository : GameRepository {
             ratingsCount = 200,
             metacritic = 80,
             genres = listOf(fakeGenres[1]),
-            platforms = listOf(PlatformWrapper(Platform(id = 2, name = "PS5"))),
+            platforms = listOf(PlatformWrapperDto(PlatformDto(id = 2, name = "PS5"))),
             descriptionRaw = "Description for Game 2"
         )
     )
@@ -53,7 +53,7 @@ class FakeGameRepository : GameRepository {
     var shouldThrowError = false
     var errorMessage = "Test error"
 
-    override fun getGenres(): Flow<List<Genre>> = flow {
+    override fun getGenres(): Flow<List<GenreDto>> = flow {
         if (shouldThrowError) {
             throw Exception(errorMessage)
         }
@@ -64,7 +64,7 @@ class FakeGameRepository : GameRepository {
         }
     }
 
-    override fun getGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
+    override fun getGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<GameDto>> = flow {
         if (shouldThrowError) {
             throw Exception(errorMessage)
         }
@@ -83,7 +83,7 @@ class FakeGameRepository : GameRepository {
         }
     }
 
-    override fun getGameDetails(gameId: Int): Flow<Game> = flow {
+    override fun getGameDetails(gameId: Int): Flow<GameDto> = flow {
         if (shouldThrowError) {
             throw Exception(errorMessage)
         }
@@ -95,7 +95,7 @@ class FakeGameRepository : GameRepository {
         }
     }
 
-    override fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<Game>> = flow {
+    override fun refreshGamesByGenres(genreIds: List<Int>, page: Int): Flow<List<GameDto>> = flow {
         if (shouldThrowError) {
             throw Exception(errorMessage)
         }

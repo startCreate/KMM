@@ -1,9 +1,9 @@
 package com.example.kmm.shared.domain.mapper
 
-import com.example.kmm.shared.data.api.models.Game
-import com.example.kmm.shared.data.api.models.Genre
-import com.example.kmm.shared.data.api.models.Platform
-import com.example.kmm.shared.data.api.models.PlatformWrapper
+import com.example.kmm.shared.domain.entity.GameDto
+import com.example.kmm.shared.domain.entity.GenreDto
+import com.example.kmm.shared.domain.entity.PlatformDto
+import com.example.kmm.shared.domain.entity.PlatformWrapperDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -12,7 +12,7 @@ class GameMapperTest {
 
     @Test
     fun `should map Game to UiGame correctly`() {
-        val game = Game(
+        val game = GameDto(
             id = 1,
             name = "Test Game",
             backgroundImage = "test.jpg",
@@ -21,8 +21,8 @@ class GameMapperTest {
             ratingTop = 5,
             ratingsCount = 100,
             metacritic = 85,
-            genres = listOf(Genre(id = 1, name = "Action", imageBackground = "action.jpg")),
-            platforms = listOf(PlatformWrapper(Platform(id = 1, name = "PC"))),
+            genres = listOf(GenreDto(id = 1, name = "Action", imageBackground = "action.jpg")),
+            platforms = listOf(PlatformWrapperDto(PlatformDto(id = 1, name = "PC"))),
             descriptionRaw = "Test description"
         )
 
@@ -44,7 +44,7 @@ class GameMapperTest {
 
     @Test
     fun `should handle empty genres and platforms`() {
-        val game = Game(
+        val game = GameDto(
             id = 1,
             name = "Test Game",
             backgroundImage = "test.jpg",
@@ -66,7 +66,7 @@ class GameMapperTest {
 
     @Test
     fun `should handle null background image`() {
-        val game = Game(
+        val game = GameDto(
             id = 1,
             name = "Test Game",
             backgroundImage = null,
@@ -88,7 +88,7 @@ class GameMapperTest {
     @Test
     fun `should map list of Games to UiGames`() {
         val games = listOf(
-            Game(
+            GameDto(
                 id = 1,
                 name = "Game 1",
                 backgroundImage = "game1.jpg",
@@ -101,7 +101,7 @@ class GameMapperTest {
                 platforms = emptyList(),
                 descriptionRaw = "Description 1"
             ),
-            Game(
+            GameDto(
                 id = 2,
                 name = "Game 2",
                 backgroundImage = "game2.jpg",

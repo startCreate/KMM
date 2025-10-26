@@ -1,8 +1,8 @@
 package com.example.kmm.shared.data.api
 
-import com.example.kmm.shared.data.api.models.Game
-import com.example.kmm.shared.data.api.models.GameResponse
-import com.example.kmm.shared.data.api.models.GenresResponse
+import com.example.kmm.shared.domain.entity.GameDto
+import com.example.kmm.shared.domain.entity.GameResponse
+import com.example.kmm.shared.domain.entity.GenresResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -37,11 +37,11 @@ class ApiService(
         }
     }
 
-    suspend fun getGameDetails(gameId: Int): Game {
+    suspend fun getGameDetails(gameId: Int): GameDto {
         return try {
             httpClient.get("/api/games/$gameId") {
                 parameter("key", ApiConfig.API_KEY)
-            }.body<Game>()
+            }.body<GameDto>()
         } catch (e: Exception) {
             throw e.mapExceptionToApiError()
         }
